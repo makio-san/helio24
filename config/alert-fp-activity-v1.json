@@ -1,0 +1,93 @@
+{
+  "id": "alert-fp-activity-v1",
+  "status": "frozen_before_any_audit_count",
+  "date": "2026-11-30",
+  "goal": "Zero-fit descriptive audit on the stored predictions of the adopted pipeline: classify every alert false-positive window of the control, and every true-negative window of a HARP that has at least one positive window in the same year, by the NOAA SGAS activity in its 24-hour prediction interval (class_near_miss, other_region_mx, weak_activity, none, plus an unmapped row), and let a frozen reading rule decide whether a class-tolerant route (for example a C5 auxiliary target) is worth a protocol or the timing reading of the near-flare false alarms stands.",
+  "why": "Idea issue #23. Every timing study so far split the alert false positives by time to the nearest positive window of the same HARP: docs/cycle25-diagnostic-relabelled-20261112.md (0.7139 and 0.7561 of the 2022 and 2023 alert false-positive windows lie within 72 hours of a positive window of the same HARP) and docs/alert-cooldown-20261125.md (direction split of the 4227 control alert false-positive windows over six years, by time only). None looked at the class of the activity inside the false-positive window. Williams et al. 2025 (arXiv:2512.14840) find that false positives of a SHARP-based XGBoost cluster in regions with frequent C-class flaring and that several contain C5 to C9.9 flares; Goodwin, Sadykov and Martens 2024 (arXiv:2402.05288) relate the false positive rate to the soft X-ray background. SGAS flare history was tested as a model input (config/activity-history-v2.json, config/history-latency-ceiling-v1.json); here SGAS only describes evaluation errors and is never a feature.",
+  "evidence": {
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "sgas_directory": "data/activity_summaries_20261109_r1",
+    "sgas_manifest_sha256": "bc41aee04ac893da9278ed1b4fd3f97b90e90e28a956f93b0e1125a5dd1eb91d",
+    "mapping_directory": "data/harp_noaa_mapping_20261109_r1",
+    "mapping_manifest_sha256": "01b8f7cd0489233a49d06af33d5768ee7d256d8ca02dc05618e2b0dd86a27bf8",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "operating_point": "config/operating-point-v3.json",
+    "direction_classes_source": "config/alert-cooldown-v1.json",
+    "probability_column": "ensemble",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json; each must match its sha256 in artifact_hashes of the control report.json. models.joblib is never opened. Every SGAS file and every mapping file must match its sha256 in its manifest."
+  },
+  "sgas_issue_dates_before": "2024-01-01",
+  "sgas_reading": "Only manifest records whose date and issued_utc lie before 2024-01-01 are opened; any other record is skipped unopened and counted. Both source manifests must end on or before 2023-12-31, and the runner stops on any parsed issue time or event time at or after 2024-01-01. Event rows and their event times come from scripts.audit_history_latency_ceiling.parse_event_times (End, else Max, else Begin, on the UT day before issue; a time earlier than Begin moves to the next day); issue times and the X-ray background come from scripts.audit_activity_history.parse_sgas. A product covers the UT day before its issue date.",
+  "population": {
+    "definition": "The evaluation windows of the control artifact, one per HARP and hour, as stored. Rows and positive windows per year are counts of the input (identical to config/alert-cooldown-v1.json); the runner stops when they differ.",
+    "windows": {"2014": 78351, "2015": 70554, "2016": 43142, "2017": 19843, "2022": 65593, "2023": 96991},
+    "positive_windows": {"2014": 2436, "2015": 1461, "2016": 214, "2017": 265, "2022": 2190, "2023": 4091},
+    "alert_fp": "Windows with the stored alert_alarm on and target 0. The stored alert_alarm must equal ensemble >= the stored alert threshold of the year.",
+    "tn_flaring_harp": "Base rate: windows with the stored alert_alarm off and target 0 whose HARP has at least one positive window in the evaluation population of the same year.",
+    "labels": "The target of every evaluation window is read from the shards of the relabelled table (each shard checked against the table report) and must equal the target stored with the control predictions. No window outside the evaluation year is read."
+  },
+  "control": {"id": "control", "definition": "The stored adopted pipeline at its stored alert thresholds. No refit, no new threshold, no candidate."},
+  "categories": {
+    "order": ["class_near_miss", "other_region_mx", "weak_activity", "none"],
+    "unmapped_row": "unmapped",
+    "interval": "The prediction interval of a window at forecast time t is [t, prediction_end) with prediction_end = t + 24 h; the runner stops on any other length. An event is in the interval when its event time is at or after t and before prediction_end.",
+    "regions": "The regions of the HARP are the NOAA numbers in its NOAA_ARS (data/harp_noaa_mapping_20261109_r1, scripts.audit_region_context_sources.load_mapping) on the UT date of t and on the UT date of the last instant of the interval.",
+    "unmapped": "Checked first. A window is unmapped when the HARP has no NOAA number on either date (reason no_region) or when a UT day the interval overlaps has no SGAS product read (reason no_sgas); both reasons are recorded. Unmapped windows form their own row and are excluded from the classified denominator.",
+    "class_near_miss": "An SGAS event of a region of the HARP with X-ray class C5.0 to C9.9 (log10 peak flux at least log10(5e-6) and below -5) in the interval.",
+    "other_region_mx": "An SGAS event with a NOAA number that is not a region of the HARP and X-ray class M1.0 or above in the interval.",
+    "weak_activity": "An SGAS event of a region of the HARP below C5.0 or without an X-ray class in the interval.",
+    "none": "No event of the three kinds above in the interval.",
+    "first_match": "Every window gets exactly one category: unmapped, else the first of the order that matches.",
+    "flags": "Recorded per window and reported per category, never used for the category: number of same-region M/X events in the interval (a same-region M/X event in a target-0 window is a label-time edge case, since the relabelled labels use GOES peak times), number of M/X events without a NOAA number in the interval, and edge_only: every event that qualifies the window for its category lies within one hour of an interval edge (event time before t + 1 h or at or after prediction_end - 1 h)."
+  },
+  "background": {
+    "feature": "xray_background_log as computed by scripts.audit_activity_history.attach_history (the X-ray background of the newest SGAS product issued at or before t - 30 min, missing when that product is more than 27.5 hours old).",
+    "terciles": "Per year, the 1/3 and 2/3 quantiles of xray_background_log over all evaluation windows with a value, computed without labels and written to selections.json: low at or below the first, middle at or below the second, high above it, plus a missing row.",
+    "reported": "Per year and tercile: windows, negative windows, alert windows, alert FP, alert TP, alert FP rate (alert FP over negative windows) and alert precision."
+  },
+  "bootstrap": {"draws": 1000, "seed": 24, "cluster": "harp", "quantiles": [0.025, 0.975]},
+  "bootstrap_definition": "Per year and category: HARP-cluster bootstrap of the share of the category among classified alert_fp windows minus its share among classified tn_flaring_harp windows. HARPs with a window in either population are resampled with replacement; a draw with no classified window in either population is dropped and draws_used is reported. A missing interval counts as not above 0.",
+  "order_of_operations": "Phase 1 reads only harp, forecast_time, prediction_end, ensemble and alert_alarm of the stored predictions, the SGAS products and the mapping; it writes the category, flags, background and tercile of every evaluation window to categories_<year>.parquet and their hashes with the tercile edges to selections.json. Phase 2 reads the labels, checks the category files against their hashes and only then forms the populations and counts.",
+  "budget": {"model_fits": 0, "constituent_fits": 0, "candidate_rules": 0, "new_thresholds": 0, "hyperparameter_search": 0, "downloads": 0, "rules_after_results": 0},
+  "years": [2014, 2015, 2016, 2017, 2022, 2023],
+  "alert_fallback_years": [2022],
+  "years_note": "The years evaluated by the adopted pipeline. 2022 is an alert fallback year: its stored alert threshold comes from the fallback rule of config/walk-forward-v2.json and is marked as such in every table. The runner stops when the stored fallback flags differ from this list.",
+  "reading_parameters": {"near_miss_share_bound": 0.25, "cycle25_years": [2022, 2023], "other_years_needed_for_partial": 3},
+  "class_condition": "A year meets the class condition when the class_near_miss share of classified alert_fp windows is at least 0.25 and the lower bound of its bootstrap difference to the tn_flaring_harp share is above 0. The 0.25 bound of the idea issue is kept unchanged; it was fixed before any count was made.",
+  "reading": {
+    "K1_class_route": "The class condition holds in both 2022 and 2023. A class-tolerant protocol (for example a C5 auxiliary target) is justified as the next route. Outcome label result:goal-met.",
+    "K2_partial": "Otherwise, the class condition holds in exactly one of 2022 and 2023, or in at least three of the six years. Outcome label result:partial.",
+    "K3_timing_stands": "Otherwise: the near-flare false alarms are not explained by sub-M activity of the same region as far as SGAS shows, and timing work stays the route. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one."
+  },
+  "acceptance_rule": {
+    "description": "Accept when the class condition holds in both cycle-25 years (reading K1_class_route); reject otherwise (K2_partial or K3_timing_stands).",
+    "metric_path": "decision.cycle25_years_meeting_class_condition",
+    "op": ">=",
+    "value": 2
+  },
+  "measures": [
+    "Per year and population (alert_fp, tn_flaring_harp) and category including unmapped: windows, HARPs, share of the population, share of the classified windows, edge_only windows and share, windows with a same-region M/X event, windows with an unnumbered M/X event, unmapped windows by reason (categories.csv).",
+    "Per year and category: classified alert_fp and tn_flaring_harp windows, both shares, their difference and its HARP-cluster interval with draws_used (differences.csv).",
+    "Per year: the control alert_fp windows by cooldown direction class (never_flaring_harp, early, lingering, between, flaring_harp_other, as in scripts.audit_alert_cooldown.direction_classes with 72 hours) crossed with the category (directions.csv).",
+    "Per year: alert FP rate and alert precision by background tercile (background_terciles.csv).",
+    "SGAS products read, event rows, records skipped or unavailable; class condition per year, decision and reading (report.json)."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json. Precision with delivered recall and missed positive runs per year of the control are those of docs/alert-cooldown-20261125.md and are not recomputed; this audit adds no candidate. Frozen-label results of the adopted reports stay visible in the report for comparison.",
+  "limits": "Descriptive audit: it decides only which route the next protocol takes and changes no model, label, threshold or default. SGAS lists energetic events, not every C-class flare, so class_near_miss and weak_activity are lower bounds and none is an upper bound. The SGAS event time is End (Max, then Begin) on the day before issue, so events near an interval edge can fall on the wrong side; edge_only shares are reported. NOAA numbers come from NOAA_ARS, a definitive association fixed after the fact. The relabelled M/X labels were recovered from the same SGAS rows and NOAA_ARS, so same-region M/X events in target-0 windows can only be timing edge cases and are flagged, not classified. Thirteen days have no SGAS file and one product has no issue time (data/activity_summaries_20261109_r1/manifest.json); windows touching such days are unmapped, as are windows whose interval reaches 2023-12-31, the last UT day not covered by a product issued before 2024-01-01. The base rate uses only flaring HARPs while alert_fp also contains HARPs that never flare in the year; the direction cross-table shows this split. Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows, never independent events, and intervals are HARP-clustered. Already inspected years: adaptive development evidence, not an independent test. This audit must not feed any later selection on the same years without a new protocol.",
+  "prohibitions": [
+    "No model fit, refit or calibration",
+    "No threshold selection or retuning: only the stored alert state",
+    "No SGAS event as a model input, threshold input or training label",
+    "No category, flag, bound, year or reading added, dropped or changed after any count",
+    "No SGAS product with an issue date at or after 2024-01-01 opened",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
