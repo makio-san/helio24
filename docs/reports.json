@@ -572,5 +572,12 @@
     "source_sha256": "743c70911db8e3de914b71764d1b0a1c7b17248933316138b32cda754cc38933",
     "en": "life-phase-20261126.md",
     "tr": "life-phase-20261126.tr.md"
+  },
+  {
+    "id": "orbital-disk-20261201",
+    "source_language": "en",
+    "source_sha256": "1a73646c05334f266e828da059dfc6e8cfe422775cfe529967f02e23287c8889",
+    "en": "orbital-disk-20261201.md",
+    "tr": "orbital-disk-20261201.tr.md"
   }
 ]
