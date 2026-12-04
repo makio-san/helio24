@@ -20,3 +20,4 @@ One line per pull request the release-merger considered. Appended by the merger 
 | 2026-11-30T20:28Z | #20 | agents/experimenter-2026-11-26-2 | 4e99934 | merged | all gates hold; 491 passed, 6 skipped, parity and publisher passed on the merged result; protocol life-phase-v1 (0e4efc8) on main; evidence promoted: life_phase_20261126_r1, bilingual_reports_20261126_r2, bilingual_reports_20261130_r1 |
 | 2026-12-01T11:40Z | #29 | agents/protocol-author-2026-12-01 | cc5d943 | merged | approved head, rules and paths hold, 515 passed on merged result, evidence none |
 | 2026-12-01T11:42Z | #30 | agents/experimenter-2026-12-01 | aab2bfd | merged | approved head, protocol orbital-disk-v1 on main, 515 passed and publisher passed on merged result, evidence promoted |
+| 2026-12-04T20:53Z | #32 | agents/protocol-author-2026-12-04 | e433fb9 | merged | all gates hold; 549 passed, 6 skipped on the merged result; evidence: none |
