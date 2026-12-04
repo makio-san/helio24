@@ -1,0 +1,250 @@
+{
+  "id": "horizon-contrast-v1",
+  "status": "frozen_before_any_candidate_result",
+  "date": "2026-12-04",
+  "goal": "Test whether a prior-year logistic stack of the control 24-hour ensemble logit and the logit of a 72-hour model (m72) raises 24-hour alert-tier precision on the adopted development basis (relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json) without losing positive runs, beyond what restacking the control logit alone does. The 24-hour target is unchanged; the 72-hour score enters only as a second input whose contrast with the 24-hour score may carry timing.",
+  "why": "Idea issue #24. docs/horizon-72h-20261116.md (reading W3_no_gain) replaced the 24-hour target with the 72-hour one and judged the alert at 72 hours; it did not add the 72-hour score beside the 24-hour one. docs/cycle25-diagnostic-relabelled-20261112.md found that most alert false-positive windows of 2022 and 2023 lie within 72 hours of a positive window of the same HARP, and docs/alert-cooldown-20261125.md (reading C3_no_gain) found lingering to be the largest alert false-positive class in 2015, 2016, 2017, 2022 and 2023. A model of 'flares within three days' and a model of 'flares within one day' disagree most when the flare is one or two days away or already past, which is that near-flare false alarm. Operational systems issue 24, 48 and 72 hour forecasts side by side with different skill per horizon (Abduallah and Wang 2024, arXiv:2405.16080), shifted forecast windows carry different information (Jiao et al. 2020, arXiv:1912.06120), and consecutive-day forecasts are weakest at the transitions into and out of flaring (Park et al. 2020, arXiv:2001.02808). config/within-harp-ranking-v1.json stacks within-HARP scores, not a second horizon, and config/precision-context-v1.json used the control's own past logits on the frozen-label basis.",
+  "evidence": {
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "m72_reference": "artifacts/horizon_72h_20261116_r1",
+    "m72_reference_report_sha256": "1ce66e320ad0ccc7c384763344a1b526cb9fc94953f9ab3dc2bb06f95a712328",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "base_protocol": "config/walk-forward-v1.json",
+    "base_protocol_sha256": "7c48fd7381456bee22f928b44da537880f06b4d70fd2b38b822279474c616303",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "label_construction_source": "config/horizon-72h-v1.json",
+    "label_construction_source_sha256": "a7152ada2ac353d853dfb7710721604b56d176b6475e383b2489e126555c3853",
+    "acceptance_source": "config/activity-history-v2.json",
+    "acceptance_source_sha256": "4c3da3f030a6154585c016e03277654e8ca1a86dd8275170deadd0b8d149064a",
+    "stacking_source": "config/within-harp-ranking-v1.json",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json, each checked against artifact_hashes of the control report.json; per year <m72_reference>/predictions_<year>.parquet, checked against artifact_hashes of the m72_reference report.json. models.joblib is never opened: the control scores of the calibration year come from a refit of the two control constituents that must reproduce the stored control (see control_refit). Of the stored m72 predictions only harp, forecast_time and m72 are read; their 72-hour target column is never opened.",
+    "labels": "Training, calibration and evaluation labels come from the relabelled table. The target column stored beside the control probabilities must equal the table label for every evaluation window, or the run stops. In phase 1 only the harp, forecast_time and ensemble columns of the stored control predictions are read."
+  },
+  "m72_reuse_decision": "Not reused as stack input. The stored m72 probabilities of artifacts/horizon_72h_20261116_r1 cover only the evaluation years 2014, 2015, 2016, 2017, 2022 and 2023, only the windows with a known 72-hour label, and each year comes from the fold of that year. The stack needs m72 scores on every window of the calibration years 2013, 2014, 2015, 2016, 2021 and 2022 from the fold of the evaluation year; 2013 and 2021 are not stored at all. m72 is therefore refitted (12 constituent fits), and the stored files serve as a hash-checked reproduction reference (see m72.reproduction).",
+  "population": {
+    "source": "Counted from the relabelled table with helio24.walk_forward.annual_fold and scripts.run_horizon_contrast.horizon_table before any fit, with every label at or after the evaluation year hidden. Label counts of training and calibration roles only; evaluation counts are rows. Nothing here depends on a prediction. The 24-hour counts equal the population of config/within-harp-ranking-v1.json and m72_train_positives equals its timing_rows; m72_stored_evaluation_rows equals the row count of the stored m72 predictions of the year. The runner recomputes every count and stops when one differs.",
+    "2014": {
+      "train_rows": 150935,
+      "train_positives": 3161,
+      "calibration_rows": 76710,
+      "calibration_positives": 1455,
+      "evaluation_rows": 78351,
+      "m72_train_rows": 97373,
+      "m72_train_positives": 5295,
+      "m72_calibration_rows": 49477,
+      "m72_calibration_positives": 2471,
+      "m72_stored_evaluation_rows": 50693
+    },
+    "2015": {
+      "train_rows": 228635,
+      "train_positives": 4616,
+      "calibration_rows": 78351,
+      "calibration_positives": 2436,
+      "evaluation_rows": 70554,
+      "m72_train_rows": 147502,
+      "m72_train_positives": 7766,
+      "m72_calibration_rows": 50693,
+      "m72_calibration_positives": 3919,
+      "m72_stored_evaluation_rows": 45962
+    },
+    "2016": {
+      "train_rows": 307980,
+      "train_positives": 7129,
+      "calibration_rows": 70554,
+      "calibration_positives": 1461,
+      "evaluation_rows": 43142,
+      "m72_train_rows": 198874,
+      "m72_train_positives": 11838,
+      "m72_calibration_rows": 45962,
+      "m72_calibration_positives": 2368,
+      "m72_stored_evaluation_rows": 28247
+    },
+    "2017": {
+      "train_rows": 379962,
+      "train_positives": 8638,
+      "calibration_rows": 43142,
+      "calibration_positives": 214,
+      "evaluation_rows": 19843,
+      "m72_train_rows": 245920,
+      "m72_train_positives": 14232,
+      "m72_calibration_rows": 28247,
+      "m72_calibration_positives": 330,
+      "m72_stored_evaluation_rows": 13292
+    },
+    "2022": {
+      "train_rows": 466206,
+      "train_positives": 9141,
+      "calibration_rows": 29887,
+      "calibration_positives": 377,
+      "evaluation_rows": 65593,
+      "m72_train_rows": 302608,
+      "m72_train_positives": 14977,
+      "m72_calibration_rows": 19124,
+      "m72_calibration_positives": 826,
+      "m72_stored_evaluation_rows": 40747
+    },
+    "2023": {
+      "train_rows": 496391,
+      "train_positives": 9518,
+      "calibration_rows": 65593,
+      "calibration_positives": 2190,
+      "evaluation_rows": 96991,
+      "m72_train_rows": 321907,
+      "m72_train_positives": 15803,
+      "m72_calibration_rows": 40747,
+      "m72_calibration_positives": 3445,
+      "m72_stored_evaluation_rows": 63056
+    }
+  },
+  "control": {
+    "id": "control",
+    "definition": "Stored ensemble probabilities and stored per-year watch and alert thresholds of artifacts/walk_forward_v2_20261112_r1. No new threshold. Its evaluation measures use the stored probabilities."
+  },
+  "control_refit": {
+    "purpose": "The stack needs the control ensemble logit on the calibration year, which the stored predictions do not hold. The two control constituents are refitted per year exactly as scripts.rebuild_walk_forward_v2 did (scripts.audit_within_harp_ranking.fit_control: unchanged walk-forward-v1 recipes, unweighted sigmoid calibration on the prior year, ensemble 0.45 logistic and 0.55 XGBoost).",
+    "max_abs_difference": 1e-09,
+    "threshold_tolerance": 1e-09,
+    "checks": "Per year, before any evaluation label is read: the refitted evaluation ensemble probability of every evaluation window differs from the stored ensemble column by at most max_abs_difference, and the watch and alert thresholds selected on the refitted calibration-year ensemble equal the stored thresholds.json within threshold_tolerance with the same alert fallback flag. A year that fails stops the run; the refit is never used in place of the stored control."
+  },
+  "m72": {
+    "definition": "The m72 candidate of config/horizon-72h-v1.json: the unchanged walk-forward-v1 recipes (logistic regression and XGBoost on the 96 summaries) trained on the training role and sigmoid-calibrated on the calibration role of helio24.walk_forward.annual_fold applied to the 72-hour table, ensemble 0.45 logistic and 0.55 XGBoost (helio24.horizon_contrast.fit_m72). The fitted ensemble is then applied, from features alone, to every window of the 24-hour calibration and evaluation roles, also where the 72-hour label is not knowable.",
+    "horizon_hours": 72,
+    "purge_hours": 72,
+    "label_construction": "scripts.audit_horizon_72h.extend_labels, the label_construction of config/horizon-72h-v1.json: the 72-hour label of the window at t is the OR of the 24-hour targets of the table windows of the same HARP with forecast time in [t, t+48h], known only when the window at t+48h exists and the existing windows cover [t, t+72h) without a hole. scripts.run_horizon_contrast.horizon_table builds it per year from the table with every label at or after the evaluation year hidden.",
+    "purge": "prediction_end = forecast_time plus 72 hours, so helio24.walk_forward.annual_fold removes from the m72 training role every window whose 72-hour horizon reaches the calibration year, and from the m72 calibration role every window whose horizon reaches the evaluation year. The runner stops if a remaining horizon crosses its role boundary. Windows whose 72-hour horizon would reach 2024 are removed by the same rule; the reserved period is not read.",
+    "knowability": "The knowability rule removes windows only from m72 training and m72 calibration, never from the stack rows or the evaluation.",
+    "reproduction": {
+      "max_abs_difference": 1e-09,
+      "check": "Per year, before any evaluation label is read: m72 is also applied to the evaluation role of the 72-hour fold (keys only, no label), these keys must equal the keys of the stored <m72_reference>/predictions_<year>.parquet, and every probability must differ from its stored m72 value by at most max_abs_difference. A year that fails stops the run. The maximum difference per year is written to m72_reproduction.csv in phase 1."
+    }
+  },
+  "candidates": [
+    {
+      "id": "restack_control",
+      "definition": "Matched control for the stacking step. The calibration-year logistic stack with the control ensemble logit as its only input. It separates the effect of refitting a second stage on prior-year labels from the 72-hour content. Because the stack is monotone in one input and thresholds are selected by rank on the same calibration year, its alerts are expected to stay close to the control's; alert_windows_differing_from_control is reported."
+    },
+    {
+      "id": "horizon_contrast",
+      "definition": "The same logistic stack with two inputs, the control ensemble logit and the m72 logit, fitted on the calibration year against the unchanged 24-hour target and scored on the evaluation year against the unchanged 24-hour target."
+    }
+  ],
+  "stack": {
+    "inputs": {
+      "restack_control": [
+        "control_logit"
+      ],
+      "horizon_contrast": [
+        "control_logit",
+        "m72_logit"
+      ]
+    },
+    "control_logit": "Logit of the refitted control ensemble probability clipped to [1e-9, 1-1e-9] (helio24.within_harp.control_logit); on the evaluation year the refit equals the stored control by control_refit.",
+    "m72_logit": "Logit of the m72 ensemble probability clipped to [1e-9, 1-1e-9] (helio24.horizon_contrast.clipped_logit).",
+    "logistic": {
+      "C": 1.0,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "random_state": 24
+    },
+    "definition": "helio24.within_harp.fit_stack: StandardScaler then LogisticRegression with the settings above, fitted per year and candidate on all rows and 24-hour labels of the calibration role of the 24-hour fold only. The stacked probability is the candidate's probability on the calibration and evaluation years. No sign constraint, no interaction, no second stack.",
+    "out_of_sample": "Both inputs are out of sample on the calibration rows with respect to training: the control constituents are trained before the calibration year, and m72 is trained only on windows whose 72-hour horizon ends before it. Both sigmoid calibrations were fitted on the calibration year itself (the control on 24-hour labels, m72 on 72-hour labels); restack_control carries the same reuse."
+  },
+  "features": "The 96 SHARP summaries only (helio24.data.FEATURE_COLUMNS); no context, history or sequence features.",
+  "training": "Expanding annual walk-forward with helio24.walk_forward.annual_fold: training before the calibration year, calibration on the prior calendar year, evaluation on the year; the 24-hour fold for the control refit, the stack rows and the evaluation, the 72-hour fold for m72. No hyperparameter search. Per candidate and year the watch threshold (prior-year window recall 0.90) and the alert threshold (prior-year precision 0.50, recall floor 0.10, fallback flag) are selected on the calibration-year stacked probabilities with scripts.rebuild_walk_forward_v2.select_thresholds and the tiers of config/walk-forward-v2.json.",
+  "order_of_operations": "Phase 1: for each year every label at or after the evaluation year is hidden before any fold or 72-hour label is built; folds, control refit and its reproduction checks, m72 fit and its reproduction check, stacks and thresholds follow. thresholds.json, stacks.json, population.csv, m72_reproduction.csv and probabilities_<year>.parquet (evaluation keys, control logit, m72 logit and candidate probabilities, no label) are written and their sha256 recorded in phase1.json. Phase 2: only then are evaluation labels read. After phase 2 the phase 1 files must still have the recorded hashes, or the run fails.",
+  "budget": {
+    "candidates": 2,
+    "years": 6,
+    "constituent_fits": 24,
+    "constituent_fits_detail": "per year 2 control refits (logistic and XGBoost) and 2 m72 constituents (logistic and XGBoost)",
+    "m72_fits": 12,
+    "stack_fits": 12,
+    "stack_fits_detail": "per year one calibration-year logistic stack for each of the 2 candidates",
+    "hyperparameter_search": 0,
+    "downloads": 0,
+    "new_thresholds": "2 tiers x 2 candidates x 6 years, each selected once on the prior year",
+    "candidates_after_results": 0,
+    "stop_rule": "The runner counts constituent fits, m72 fits and stack fits and stops when a count would exceed or does not equal its budget."
+  },
+  "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2022,
+    2023
+  ],
+  "alert_fallback_years": [
+    2022
+  ],
+  "years_note": "The years evaluated by the adopted pipeline. 2022 is an alert fallback year of the control: its stored alert threshold is the best-precision fallback because prior-year precision 0.50 was unreachable. The runner stops when the stored fallback flags differ from this list. Fallback flags of the candidates' own alert thresholds are reported per year and marked in the report. 2018 to 2021 are skipped by the adopted pipeline and stay out; 2021 serves only as the calibration year of 2022.",
+  "acceptance": {
+    "tier": "alert",
+    "per_year_primary": {
+      "precision_higher_than_control": true,
+      "missed_positive_runs_not_above_control": true,
+      "window_recall_drop_at_most": 0.02
+    },
+    "per_year_primary_source": "Identical to acceptance.per_year_primary of config/activity-history-v2.json and computed by the same function (scripts.audit_activity_history_relabelled.acceptance). A candidate year without any alert window has no precision and does not meet it.",
+    "all_year_primary": "per_year_primary against control holds in all six years for the same candidate",
+    "cycle25_primary": "per_year_primary against control holds in both 2022 and 2023 for the same candidate",
+    "bootstrap": "Paired HARP-cluster bootstrap of the alert precision difference candidate minus control, 1000 draws, seed 24, 2.5 and 97.5 percent quantiles (scripts.audit_activity_history_relabelled.paired_precision_bootstrap). A missing interval counts as not above 0.",
+    "goal_against_control": "A candidate meets the goal against control by the all-year path (all_year_primary) or by the cycle-25 path (cycle25_primary with the bootstrap lower bound above 0 in both 2022 and 2023).",
+    "beats_restack": "In a year, horizon_contrast beats restack_control when per_year_primary holds with restack_control in the place of control: alert precision higher, missed positive runs not above, window recall at most 0.02 lower. Each candidate uses its own prior-year thresholds.",
+    "specific_goal": "horizon_contrast meets the goal against control by a path and beats restack_control in every year of that same path (all six years for the all-year path, 2022 and 2023 for the cycle-25 path).",
+    "secondary": "Reported, not judged: years in which alert precision is at least 0.50 per candidate, against the control (3: 2014, 2015, 2017 per docs/activity-history-relabelled-20261112.md).",
+    "descriptive_named_in_advance": [
+      "Within-flaring-HARP AP of each candidate's stacked probability and of the m72 logit against the 24-hour target (scripts.audit_cycle25.decomposition), per year, against the control.",
+      "The stack coefficient of the m72 logit per year (standardized input) and the years in which it is negative. A timing signal in the sense of the idea needs a negative coefficient given the 24-hour logit; a positive one means m72 adds a second opinion on the same direction. Descriptive; it never changes the reading.",
+      "Alert FP shares of the direction classes early, lingering, between, flaring_harp_other and never_flaring_harp (scripts.audit_alert_cooldown.direction_classes, 72 hours), and the alert FP share within 72 hours of a positive window of the same HARP and from never-flaring HARPs (scripts.audit_cycle25_relabelled.alert_false_positive_origin).",
+      "The m72 reproduction maximum absolute difference per year."
+    ],
+    "also_reported": [
+      "Per year, candidate and tier (watch and alert): TP, FP, FN, TN, precision with delivered window recall, HARP-cluster intervals, positive runs, missed positive runs, alert episodes, hit episodes, median alert delay in hours, accuracy and always-negative accuracy, fallback flag",
+      "Average precision and region AP, descriptive; the average precision of the m72 logit against the 24-hour target, descriptive",
+      "precision_at_control_recall: the candidate's precision at the evaluation-year threshold that delivers the control's alert recall; an oracle-matched description that uses evaluation labels and is never deployable",
+      "Paired HARP-cluster bootstrap interval of the alert precision difference horizon_contrast minus restack_control, descriptive",
+      "alert_windows_differing_from_control per candidate and year",
+      "Per year: the population counts above and the stack coefficients of both candidates"
+    ],
+    "result_meaning": "A met goal justifies only an owner decision on a separate adoption protocol. It never changes alerts, thresholds, the operating point, the dashboard or the adopted pipeline."
+  },
+  "reading": {
+    "H1_horizon_contrast_helps": "horizon_contrast meets specific_goal: the 72-hour score stacked with the control on the prior year raises 24-hour alert precision by the frozen rule beyond restacking the control alone. Outcome label result:goal-met.",
+    "H2_restack_or_unattributed": "Otherwise, restack_control or horizon_contrast meets goal_against_control: there is a gain over the stored pipeline that is not attributed to the 72-hour content (the restack shares it, or horizon_contrast does not beat the restack in every year of its path). Every candidate that meets the goal is named; none is selected. Outcome label result:partial.",
+    "H3_no_gain": "Otherwise: no candidate raises alert precision by the frozen rule. Reported as is, with the secondary and descriptive measures showing where it falls short. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one."
+  },
+  "acceptance_rule": {
+    "description": "Accept when horizon_contrast meets specific_goal (reading H1_horizon_contrast_helps); reject otherwise (H2_restack_or_unattributed or H3_no_gain).",
+    "metric_path": "decision.horizon_contrast_specific_goal_met",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert and watch tier per year for control, restack_control and horizon_contrast: the measures listed under acceptance.also_reported and acceptance.descriptive_named_in_advance.",
+    "The per-year acceptance flags against control for both candidates and against restack_control for horizon_contrast, with the paired bootstrap intervals."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json and config/operating-point-v3.json. The report gives precision with delivered recall and missed positive runs per year and tier, marks alert fallback years, and keeps the frozen-label results of the stored pipeline visible for comparison (copied from tracked reports, not recomputed; a different basis, never pooled).",
+  "limits": "The stack is fitted and the thresholds are selected on the same calibration year, and both sigmoid calibrations were fitted on that year too; restack_control carries the same reuse and is the matched control for it. 2017 and 2022 have few calibration positives (214 and 377 windows, see population), so the two-input stack may be unstable there and its m72 coefficient poorly determined. m72 is trained on about two thirds of the training windows (those with a known 72-hour label, see population), and which windows exist depends in part on outcome-based exclusions of the table; this is a training-only limit, not an input at prediction time. The two inputs are strongly correlated because they share features and recipes, so the m72 coefficient is a conditional effect and its sign may vary between years. One stack and one m72 recipe were fixed in advance; a null result says nothing about other horizons, other second-stage models or other features. Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows and positive runs, never independent events, and intervals are HARP-clustered. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No evaluation label in any fold, 72-hour label, fit, calibration, stack or threshold",
+    "No m72 training window whose 72-hour horizon reaches the calibration year, and no m72 calibration window whose horizon reaches the evaluation year",
+    "No stack fitted on any row outside the calibration year",
+    "No candidate, year, measure or reading added or dropped after results",
+    "No hyperparameter, feature or recipe change, and no more than 24 constituent fits and 12 stack fits",
+    "No change to the control's stored probabilities or thresholds; the refit only supplies calibration-year control scores and must reproduce the stored control",
+    "No stored 72-hour label read; of the stored m72 predictions only keys and m72 enter, as a reproduction reference",
+    "No models.joblib opened",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
