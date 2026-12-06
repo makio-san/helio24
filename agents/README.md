@@ -5,7 +5,7 @@ the project already works: ideas become frozen protocols, merged protocols are e
 and reported in Turkish and English, and every pull request passes two independent reviews
 before a merger lands it on `main`. Each agent is one file here; the rules they all share are
 in [RULES.md](RULES.md), the research discipline in [research-policy.md](research-policy.md).
-The conductor lives outside the repository, in `/Users/esma/Desktop/helio24_orchestra/`.
+The conductor lives outside the repository, in `/Users/esma/Projects/helio24_orchestra/`.
 
 ## The agents
 
