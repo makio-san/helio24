@@ -2,6 +2,7 @@
 import hashlib
 import json
 import platform
+import warnings
 from pathlib import Path
 
 import joblib
@@ -18,6 +19,13 @@ from sklearn.preprocessing import StandardScaler
 from helio24.data import FEATURE_COLUMNS, ROOT, chronological_split
 
 
+def _average_precision(y, probability):
+    """Average precision; silences only sklearn's warning for folds without positives."""
+    with warnings.catch_warnings():
+        warnings.filterwarnings('ignore', message='No positive class found in y_true', category=UserWarning)
+        return float(average_precision_score(y, probability))
+
+
 def metrics(y, probability, threshold):
     prediction = np.asarray(probability) >= threshold
     tn, fp, fn, tp = confusion_matrix(y, prediction, labels=[0, 1]).ravel()
@@ -29,7 +37,7 @@ def metrics(y, probability, threshold):
                 recall=float(recall), precision=float(precision), false_positive_rate=float(fpr),
                 false_alarm_ratio=float(fp/(tp+fp)) if tp+fp else 0.0,
                 alarms=int(tp+fp), tss=float(recall-fpr),
-                average_precision=float(average_precision_score(y, probability)),
+                average_precision=_average_precision(y, probability),
                 brier=float(brier_score_loss(y, probability)),
                 log_loss=float(log_loss(y, probability, labels=[0, 1])))
 
