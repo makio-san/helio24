@@ -157,10 +157,11 @@ def chronological_split(table, training=(1,), validation=(3,), test=(5,)):
         groups[i] = groups[i][groups[i].prediction_end <= boundary].copy()
         removed.append(dict(split=['train', 'validation'][i], boundary_purged=before-len(groups[i])))
     seen = set()
-    for name, group in zip(['train', 'validation', 'test'], groups):
+    for i, name in enumerate(['train', 'validation', 'test']):
+        group = groups[i]
         overlap = set(group.harp) & seen
         before = len(group)
-        group.drop(group[group.harp.isin(overlap)].index, inplace=True)
+        group = groups[i] = group[~group.harp.isin(overlap)]
         seen.update(group.harp)
         removed.append(dict(split=name, shared_harp_removed=before-len(group), shared_harps=sorted(overlap)))
     for group in groups:
