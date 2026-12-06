@@ -22,3 +22,4 @@ One line per pull request the release-merger considered. Appended by the merger 
 | 2026-12-01T11:42Z | #30 | agents/experimenter-2026-12-01 | aab2bfd | merged | approved head, protocol orbital-disk-v1 on main, 515 passed and publisher passed on merged result, evidence promoted |
 | 2026-12-04T20:53Z | #32 | agents/protocol-author-2026-12-04 | e433fb9 | merged | all gates hold; 549 passed, 6 skipped on the merged result; evidence: none |
 | 2026-12-06T15:39Z | #36 | agents/code-health-2026-12-06 | 0283d89 | merged | all gates hold; 549 passed, 6 skipped on the merged result and on the new main; evidence: none |
+| 2026-12-06T20:29Z | #39 | agents/experimenter-2026-12-06 | 3a0c3ab | merged | all gates hold; protocol alert-fp-activity-v1 on main unchanged; 549 passed, 6 skipped and publisher passed on the merged result; parity tables match; interpret_result reject matches result:no-gain; evidence promoted |
