@@ -579,5 +579,12 @@
     "source_sha256": "1a73646c05334f266e828da059dfc6e8cfe422775cfe529967f02e23287c8889",
     "en": "orbital-disk-20261201.md",
     "tr": "orbital-disk-20261201.tr.md"
+  },
+  {
+    "id": "alert-fp-activity-20261206",
+    "source_language": "en",
+    "source_sha256": "01939fdbb61ed2c6a2892f02f36309b2a64fad5716edd2461223c61be212cc64",
+    "en": "alert-fp-activity-20261206.md",
+    "tr": "alert-fp-activity-20261206.tr.md"
   }
 ]

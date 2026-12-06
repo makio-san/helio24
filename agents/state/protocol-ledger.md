@@ -11,3 +11,4 @@ or delete a line.
 | 2026-11-27 | srs-evolution-v1 | 2083796 | artifacts/srs_evolution_20261127_r1 | 2dbe1583c607 | S3_no_gain | docs/srs-evolution-20261127.md |
 | 2026-11-26 | life-phase-v1 | da5fae0 | artifacts/life_phase_20261126_r1 | c305b5aa3f77 | L3_no_gain | docs/life-phase-20261126.md |
 | 2026-12-01 | orbital-disk-v1 | a7ac843 | artifacts/orbital_disk_20261201_r1 | e8955a32e616 | S3_no_gain | docs/orbital-disk-20261201.md |
+| 2026-12-06 | alert-fp-activity-v1 | 8e0f952 | artifacts/alert_fp_activity_20261206_r1 | cd130ead794d | K3_timing_stands | docs/alert-fp-activity-20261206.md |

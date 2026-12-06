@@ -183,3 +183,5 @@ their technical names. Numeric tables retain the source document's number notati
 | Benimsenen hatta HARP yaşam evresi özellikleri / HARP life-phase features on the adopted pipeline | [Türkçe](life-phase-20261126.tr.md) | [English](life-phase-20261126.md) |
 
 | Benimsenen hatta alarm katmanında yörünge evresi ve disk konumu sistematikleri / Orbital phase and disk position systematics at the alert tier on the adopted pipeline | [Türkçe](orbital-disk-20261201.tr.md) | [English](orbital-disk-20261201.md) |
+
+| Benimsenen hatta alarm yanlış pozitiflerinin tahmin aralığındaki SGAS etkinliği / SGAS activity in the prediction interval of alert false positives on the adopted pipeline | [Türkçe](alert-fp-activity-20261206.tr.md) | [English](alert-fp-activity-20261206.md) |
