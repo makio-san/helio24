@@ -586,5 +586,12 @@
     "source_sha256": "01939fdbb61ed2c6a2892f02f36309b2a64fad5716edd2461223c61be212cc64",
     "en": "alert-fp-activity-20261206.md",
     "tr": "alert-fp-activity-20261206.tr.md"
+  },
+  {
+    "id": "late-positive-weighting-20261207",
+    "source_language": "en",
+    "source_sha256": "5c7e8a37703d393c3a2892e8f56e4cc318d7c3232d76d7ff723c5794e3f6b22c",
+    "en": "late-positive-weighting-20261207.md",
+    "tr": "late-positive-weighting-20261207.tr.md"
   }
 ]
