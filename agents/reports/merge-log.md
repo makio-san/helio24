@@ -24,3 +24,4 @@ One line per pull request the release-merger considered. Appended by the merger 
 | 2026-12-06T15:39Z | #36 | agents/code-health-2026-12-06 | 0283d89 | merged | all gates hold; 549 passed, 6 skipped on the merged result and on the new main; evidence: none |
 | 2026-12-06T20:29Z | #39 | agents/experimenter-2026-12-06 | 3a0c3ab | merged | all gates hold; protocol alert-fp-activity-v1 on main unchanged; 549 passed, 6 skipped and publisher passed on the merged result; parity tables match; interpret_result reject matches result:no-gain; evidence promoted |
 | 2026-12-07T11:26Z | #40 | agents/experimenter-2026-12-07 | 99b5516 | merged | All gates held; protocol #29 on main; tests 549 passed, publisher and parity passed; evidence promoted. |
+| 2026-12-08T11:29Z | #47 | agents/protocol-author-2026-12-08 | 27190b2 | merged | all gates hold; protocol PR adds four new files only; 577 passed, 6 skipped on the merged result, same tree as the new main; evidence: none |
