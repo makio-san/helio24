@@ -25,3 +25,6 @@ One line per pull request the release-merger considered. Appended by the merger 
 | 2026-12-06T20:29Z | #39 | agents/experimenter-2026-12-06 | 3a0c3ab | merged | all gates hold; protocol alert-fp-activity-v1 on main unchanged; 549 passed, 6 skipped and publisher passed on the merged result; parity tables match; interpret_result reject matches result:no-gain; evidence promoted |
 | 2026-12-07T11:26Z | #40 | agents/experimenter-2026-12-07 | 99b5516 | merged | All gates held; protocol #29 on main; tests 549 passed, publisher and parity passed; evidence promoted. |
 | 2026-12-08T11:29Z | #47 | agents/protocol-author-2026-12-08 | 27190b2 | merged | all gates hold; protocol PR adds four new files only; 577 passed, 6 skipped on the merged result, same tree as the new main; evidence: none |
+| 2026-12-08T20:59Z | #48 | agents/protocol-author-2026-12-08 | 83b108b | merged | protocol PR; all gates held, tests on merged result 599 passed, 6 skipped |
+| 2026-12-08T20:59Z | #49 | agents/protocol-author-2026-12-08-2 | 179afdf | merged | protocol PR; all gates held, tests on merged result 625 passed, 6 skipped |
+| 2026-12-08T20:59Z | #51 | agents/experimenter-2026-12-08 | 7aae971 | merged | execution PR (failed run ledger line); protocol on main, all gates held, tests 625 passed, 6 skipped; evidence goes_scale_harmonization_20261208_r1 promoted |
