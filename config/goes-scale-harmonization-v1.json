@@ -1,0 +1,221 @@
+{
+  "id": "goes-scale-harmonization-v1",
+  "status": "frozen_before_any_candidate_result",
+  "date": "2026-12-08",
+  "goal": "Test whether refitting the unchanged recipes on training labels harmonized to the true-flux M1.0 threshold across the GOES-16 XRS-B scaling cutover raises 24-hour alert-tier precision in 2022 and 2023 on the adopted development basis (relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json) without more missed positive runs, beyond a refit on the unchanged labels.",
+  "why": "Idea issue #42. SWPC applied a scaling factor of 0.7 to the GOES 8 to 15 operational XRS-B fluxes, so flare classes before the switch to GOES-16 were reported 42 percent (1.0/0.7) smaller than true flux, while GOES-16 classes are in true units (User's Guide for GOES-R XRS L2 Products, section 2.2 Flare Magnitudes). docs/v2-label-inventory-audit.md found that every V2 attached M/X event matches the HEK inventory, so V2 and relabelled labels inherit the SWPC operational classes, and docs/event-source-review.md found three NOAA XRA records that reproduce the SWAN-SF class exactly. A cycle-24 training label M1.0 is therefore a true M1.43, while the 2022 and 2023 evaluation labels use true M1.0. docs/alert-fp-activity-20261206.md found C5.0 to C9.9 near misses over-represented among 2023 control alert false positives. No earlier protocol handled the scale discontinuity.",
+  "evidence": {
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "mapping": "data/harp_noaa_mapping_20261109_r1",
+    "mapping_manifest_sha256": "01b8f7cd0489233a49d06af33d5768ee7d256d8ca02dc05618e2b0dd86a27bf8",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "base_protocol": "config/walk-forward-v1.json",
+    "base_protocol_sha256": "7c48fd7381456bee22f928b44da537880f06b4d70fd2b38b822279474c616303",
+    "operating_point": "config/operating-point-v3.json",
+    "acceptance_source": "config/activity-history-v2.json",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json; each must match its sha256 in artifact_hashes of the control report.json. models.joblib is never opened.",
+    "labels": "Calibration and evaluation labels, and the training labels of refit_unchanged, come from the relabelled table unchanged. The target column stored beside the control probabilities must equal the table label for every evaluation window, or the run stops.",
+    "noaa_documentation": {
+      "scaling_factor": "User's Guide for GOES-R XRS L2 Products (Machol, Mothersbaugh, Lucas, Mahon; NOAA NCEI), section 2.2 Flare Magnitudes: the scaling factors 0.85 (XRS-A) and 0.7 (XRS-B) applied by SWPC to GOES 8 to 15 operational irradiances; GOES-R irradiances are true physical units; the flare index uses the truncated XRS-B 1-minute peak. https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes16/l2/docs/GOES-R_XRS_L2_Data_Users_Guide.pdf, read 2026-12-08, file sha256 201d52514c35be7cbd830c8a8ca63e0e8963db5226605a6107f3d7f8858688cb (the copy read is dated 6 October 2026).",
+      "cutover": "NWS Service Change Notice 19-95 Updated (21 November 2019), Changes to GOES Data at the SWPC: Effective December 9, 2019: on 9 December 2019 GOES-16 XRS data become primary at SWPC, and GOES-16 and 17 XRS values read about 30 percent higher than older GOES, eliminating the need for scale corrections. https://www.weather.gov/media/notification/pdf2/scn19-95goes_space_data_aaa.pdf, read 2026-12-08, file sha256 c030f176d4076ac6b40e521f4d5179a0f97520c87bf7ca86169a9377cca84e17. The SWPC news item GOES-14 and 15 are now in Storage Mode (10 March 2020) confirms that SWPC began using GOES-16 as primary in December 2019."
+    }
+  },
+  "harmonization": {
+    "xrs_b_scaling_factor": 0.7,
+    "cutover_utc": "2019-12-09T00:00:00Z",
+    "first_file_date": "2010-05-01",
+    "last_file_date": "2019-12-08",
+    "scaled_class_from": "C7.0",
+    "scaled_class_to": "C9.9",
+    "last_scaled_goes": 15,
+    "fixed": "The factor 0.7 and the cutover 2019-12-09 00:00 UTC are fixed here from the NOAA documentation in evidence.noaa_documentation, before any download and any fit. The notice gives a date and no hour; the start of that UTC day is used, so the last event list read is 2019-12-08. No second factor, cutover or class band.",
+    "cutover_check": "At execution the runner parses the Obs column of every XRA row it reads. Every XRA row of the files dated 2010-05-01 to 2019-12-08 must come from a scaled satellite (G8 to G15); an XRA row from G16 or later stops the run before any fit, because the fixed cutover would then contradict the event lists. The last file date per observatory is reported (the last day of each primary satellite in the files read).",
+    "class_band": "Scaled class C7.0 to C9.9 (scaled XRS-B peak 7.0e-6 to below 1.0e-5 W m-2, true peak 1.0e-5 to below 1.43e-5 W m-2, since 7.0e-6 / 0.7 = 1.0e-5). Classes are compared as integer tenths (70 to 99) of the C letter, never as floats. M and X events are already labelled by the relabelled table and are not read for labels.",
+    "event_source": "XRA rows of the SWPC edited event lists, channel 1-8A only. Peak time is the file date plus the Max column (HHMM, a B, A or U qualifier kept as given); a Max earlier than Begin means the next UTC day. A row whose Max is //// has no peak and changes nothing. Duplicate rows with the same peak time, class and region are one event. Any XRA row that does not parse strictly stops the run (helio24.goes_scale.parse_xra).",
+    "attribution": "The four-digit region of the XRA row plus 10000 is the NOAA region (all regions of 2010-05 to 2019-12 lie between 11000 and 12999; a normalized region outside that range stops the run before any fit). The HARP is every HARP whose JSOC NOAA_ARS lists that region on the UTC date of the peak (data/harp_noaa_mapping_20261109_r1 read with scripts.audit_region_context_sources.load_mapping, as in config/relabel-v1.json). Outcomes: attributed (exactly one HARP), ambiguous (two or more HARPs), unmapped (no HARP), no_region (no region number), no_peak, after_cutover (peak at or after the cutover).",
+    "unattributed_rule": "Fixed before any count: only attributed events change labels. Ambiguous, unmapped, no_region, no_peak and after_cutover events change no label and exclude no window; they are counted and reported per year. Unlike excluded_unassigned_major_event for M/X events, an unattributed C7.0 to C9.9 event does not exclude the windows that contain it, because the arms must keep the same training rows; harmonized positives are therefore a lower bound.",
+    "turned_positive": "A training-role window (after helio24.walk_forward.annual_fold purged boundary windows and removed shared HARPs, with every label at or after the evaluation year hidden) whose relabelled label is negative turns positive in scale_harmonized when an attributed event of its HARP peaks in [forecast_time, prediction_end) and the window's prediction_end is at or before the cutover. Existing positives stay positive; the table holds no excluded windows. Windows whose prediction_end is after the cutover (true-unit labels already) keep their label (helio24.goes_scale.harmonized_target).",
+    "membership": "Event lists change training-role labels only. Calibration labels, both thresholds and every measure use the unchanged relabelled labels, and every arm is scored against the unchanged target. Event-derived values are never model inputs."
+  },
+  "download": {
+    "source": "https://www.ngdc.noaa.gov/stp/space-weather/swpc-products/daily_reports/solar_event_reports/<YYYY>/<MM>/<YYYYMMDD>events.txt",
+    "dates": "One file per day from 2010-05-01 to 2019-12-08 (3509 files). No file dated on or after the cutover, none dated 2020 or later, and none from 2024 or 2025 may be requested; helio24.goes_scale.event_list_dates and event_list_url refuse them.",
+    "max_total_bytes": 20000000,
+    "max_file_bytes": 65536,
+    "max_unavailable_days": 35,
+    "performed_by": "The runner at execution, sequentially over HTTPS with curl, each file retried once, into <output>/event_lists of the run's new evidence directory, with event_lists.json recording url, status, bytes and sha256 per day. The run stops when the total passes 20 MB, a file passes 64 KiB, or more than 35 days stay unavailable. Unavailable days are listed and their events are missing from the harmonized labels.",
+    "pre_freeze": "Nothing was downloaded while authoring this protocol. The per-year counts of XRA C7.0 to C9.9 events, their share with a region number and the training windows that would turn positive need these files, so they are not in this protocol; the runner reports them."
+  },
+  "population": {
+    "source": "Counted from the relabelled table with helio24.walk_forward.annual_fold on the table with every label at or after the evaluation year hidden, before any fit and without any event list. Training and calibration label counts only; nothing depends on a prediction or an event. train_rows, train_positives and train_negatives equal the population of config/late-positive-weighting-v1.json. The runner recomputes the five train_ counts and stops when one differs.",
+    "2014": {
+      "train_rows": 150935,
+      "train_positives": 3161,
+      "train_negatives": 147774,
+      "train_rows_before_cutover": 150935,
+      "train_negatives_before_cutover": 147774,
+      "calibration_rows": 76710,
+      "calibration_positives": 1455,
+      "evaluation_rows": 78351
+    },
+    "2015": {
+      "train_rows": 228635,
+      "train_positives": 4616,
+      "train_negatives": 224019,
+      "train_rows_before_cutover": 228635,
+      "train_negatives_before_cutover": 224019,
+      "calibration_rows": 78351,
+      "calibration_positives": 2436,
+      "evaluation_rows": 70554
+    },
+    "2016": {
+      "train_rows": 307980,
+      "train_positives": 7129,
+      "train_negatives": 300851,
+      "train_rows_before_cutover": 307980,
+      "train_negatives_before_cutover": 300851,
+      "calibration_rows": 70554,
+      "calibration_positives": 1461,
+      "evaluation_rows": 43142
+    },
+    "2017": {
+      "train_rows": 379962,
+      "train_positives": 8638,
+      "train_negatives": 371324,
+      "train_rows_before_cutover": 379962,
+      "train_negatives_before_cutover": 371324,
+      "calibration_rows": 43142,
+      "calibration_positives": 214,
+      "evaluation_rows": 19843
+    },
+    "2022": {
+      "train_rows": 466206,
+      "train_positives": 9141,
+      "train_negatives": 457065,
+      "train_rows_before_cutover": 456168,
+      "train_negatives_before_cutover": 447027,
+      "calibration_rows": 29887,
+      "calibration_positives": 377,
+      "evaluation_rows": 65593
+    },
+    "2023": {
+      "train_rows": 496391,
+      "train_positives": 9518,
+      "train_negatives": 486873,
+      "train_rows_before_cutover": 456168,
+      "train_negatives_before_cutover": 447027,
+      "calibration_rows": 65593,
+      "calibration_positives": 2190,
+      "evaluation_rows": 96991
+    }
+  },
+  "control": {
+    "id": "control",
+    "definition": "Stored ensemble probabilities and stored per-year watch and alert thresholds of artifacts/walk_forward_v2_20261112_r1. No refit, no new threshold and no reproduction tolerance: the stored files are checked by sha256 only, so the control refit tolerance of issue #33 does not apply."
+  },
+  "candidates": [
+    {
+      "id": "refit_unchanged",
+      "definition": "Refit of the unchanged walk-forward-v1 recipes on the 96 summaries with the unchanged training labels. Refit-noise arm, as srs_flag in config/orbital-disk-v1.json and uniform_positive_matched in config/late-positive-weighting-v1.json; it is not required to reproduce the stored control."
+    },
+    {
+      "id": "scale_harmonized",
+      "definition": "The same refit, with the training labels of harmonization.turned_positive: a negative training window whose prediction interval ends at or before the cutover also counts as positive when an attributed XRA event of scaled class C7.0 to C9.9 of its HARP peaks in its interval."
+    }
+  ],
+  "features": "The 96 SHARP summaries only (helio24.data.FEATURE_COLUMNS); no context, history, event or sequence features.",
+  "training": "Expanding annual walk-forward with helio24.walk_forward.annual_fold on the relabelled table: training before the calibration year, calibration on the prior calendar year, evaluation on the year. Models and hyperparameters of config/walk-forward-v1.json unchanged and unweighted (scripts.audit_near_miss_weighting.fit_weighted with weight one), sigmoid calibration on the prior year with the unchanged labels, ensemble 0.45 logistic and 0.55 XGBoost, no hyperparameter search. Per arm and year the watch threshold (prior-year window recall 0.90) and the alert threshold (prior-year precision 0.50, recall floor 0.10, fallback flag) are selected on calibration-year probabilities and unchanged labels with scripts.rebuild_walk_forward_v2.select_thresholds and the tiers of config/walk-forward-v2.json.",
+  "order_of_operations": "Phase 0: the bounded download, the strict parse, the observatory check and the attribution; harmonizing_events.csv and event_lists.json are written. Phase label: for each year every label at or after the evaluation year is hidden before the fold is built, the harmonized training labels are computed and counted, and the population is checked; when no training window turns positive in the 2022 or 2023 fold the run stops before any fit, since the arms would be identical. Phase 1: fits, calibration and thresholds; thresholds.json, labels.csv, turned_windows.parquet and probabilities_<year>.parquet (evaluation keys and arm probabilities, no label) are written and the sha256 of every phase 0 and phase 1 file is recorded in phase1.json. Phase 2: only then are evaluation labels read. After phase 2 the phase 1 files must still have the recorded hashes, or the run fails.",
+  "budget": {
+    "candidate_recipes": 2,
+    "years": 6,
+    "constituents": 2,
+    "constituent_fits": 24,
+    "hyperparameter_search": 0,
+    "scaling_factors": 1,
+    "cutovers": 1,
+    "class_bands": 1,
+    "new_thresholds": "2 tiers x 2 arms x 6 years, each selected once on the prior year",
+    "downloads": "1: the SWPC edited event lists of download.dates, at most 20 MB",
+    "candidates_after_results": 0,
+    "stop_rule": "The runner counts constituent fits and stops when the count would exceed or does not equal 24."
+  },
+  "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2022,
+    2023
+  ],
+  "alert_fallback_years": [
+    2022
+  ],
+  "years_note": "The years evaluated by the adopted pipeline. 2022 is an alert fallback year of the control: its stored alert threshold is the best-precision fallback because prior-year precision 0.50 was unreachable. The runner stops when the stored fallback flags differ from this list. Fallback flags of the arms' own alert thresholds are reported per year and marked in the report. 2018 to 2021 are skipped by the adopted pipeline as evaluation years; their windows enter training and calibration as in the control. 2014 to 2017 are a harm check, not a gain path: their evaluation target keeps the scaled threshold that the harmonized training no longer uses.",
+  "acceptance": {
+    "tier": "alert",
+    "per_year_primary": {
+      "precision_higher_than_control": true,
+      "missed_positive_runs_not_above_control": true,
+      "window_recall_drop_at_most": 0.02
+    },
+    "per_year_primary_source": "Identical to acceptance.per_year_primary of config/activity-history-v2.json and computed by the same function (scripts.audit_activity_history_relabelled.acceptance). An arm year without any alert window has no precision and does not meet it.",
+    "cycle25_primary": "per_year_primary against control holds in both 2022 and 2023 for the same arm",
+    "bootstrap": "Paired HARP-cluster bootstrap of the alert precision difference arm minus control, 1000 draws, seed 24, 2.5 and 97.5 percent quantiles (scripts.audit_activity_history_relabelled.paired_precision_bootstrap). A missing interval counts as not above 0.",
+    "goal_against_control": "An arm meets the goal against control by the cycle-25 path only: cycle25_primary with the bootstrap lower bound above 0 in both 2022 and 2023. The all-year path of config/activity-history-v2.json is not a gain path here, because 2014 to 2017 are scored against the scaled target.",
+    "beats_refit": "In a year, scale_harmonized beats refit_unchanged when per_year_primary holds with refit_unchanged in the place of control: alert precision higher, missed positive runs not above, window recall at most 0.02 lower. Each arm uses its own prior-year thresholds.",
+    "specific_goal": "scale_harmonized meets the goal against control and beats refit_unchanged in both 2022 and 2023.",
+    "harm_check": "Reported, not judged: per year 2014 to 2017, scale_harmonized against refit_unchanged and against control at the alert tier (precision, delivered recall, missed positive runs), and the list of those years in which scale_harmonized has lower alert precision or more missed positive runs than refit_unchanged.",
+    "secondary": "Reported, not judged: years in which alert precision is at least 0.50 per arm, against the control (3: 2014, 2015, 2017 per docs/activity-history-relabelled-20261112.md).",
+    "also_reported": [
+      "Per year, arm and tier (watch and alert): TP, FP, FN, TN, precision with delivered window recall, HARP-cluster intervals, positive runs, missed positive runs, accuracy and always-negative accuracy, fallback flag",
+      "Average precision, region AP and within-flaring-HARP AP (scripts.audit_cycle25.decomposition), descriptive",
+      "Alert FP origin: share from never-flaring HARPs and share within 72 hours of a positive window of the same HARP (scripts.audit_cycle25_relabelled.alert_false_positive_origin), descriptive",
+      "Alert FP direction shares (scripts.audit_alert_cooldown.direction_classes, 72 hours) and median and maximum alert delay (scripts.audit_alarm_persistence.evaluate with k 1), descriptive",
+      "precision_at_control_recall: the arm's precision at the evaluation-year threshold that delivers the control's alert recall; an oracle-matched description that uses evaluation labels and is never deployable",
+      "Paired HARP-cluster bootstrap interval of the alert precision difference scale_harmonized minus refit_unchanged, descriptive",
+      "Per year: training rows, positives, negatives, rows and negatives before the cutover, training windows turned positive, harmonized training positives, HARPs with turned windows",
+      "Event lists: files downloaded and unavailable, bytes, XRA rows per observatory and last file date per observatory, harmonizing events per year, the share with a region number, and the count per attribution outcome"
+    ],
+    "not_reported": "The share of 2022 and 2023 positive runs whose largest event is below true M1.43, proposed in issue #42, is not computed: it needs the classes of the evaluation events, and this protocol reads no V2 event attachments, re-queries no HEK and downloads no event list dated 2020 or later.",
+    "result_meaning": "A met goal justifies only an owner decision on a separate adoption protocol. It never changes labels, alerts, thresholds, the operating point, the dashboard or the adopted pipeline."
+  },
+  "reading": {
+    "G1_harmonized_helps": "scale_harmonized meets specific_goal: training on labels harmonized to true-flux M1.0 raises 2022 and 2023 alert precision by the frozen rule, beyond a refit on the unchanged labels. Outcome label result:goal-met.",
+    "G2_refit_only": "Otherwise, scale_harmonized or refit_unchanged meets goal_against_control: there is a gain over the stored pipeline that is not attributed to the harmonized labels (refit noise shares it, or scale_harmonized does not beat refit_unchanged). Every arm that meets the goal is named; none is selected. Outcome label result:partial.",
+    "G3_no_gain": "Otherwise: neither arm raises 2022 and 2023 alert precision by the frozen rule. Reported as is, with the harm check, secondary and descriptive measures. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one."
+  },
+  "acceptance_rule": {
+    "description": "Accept when scale_harmonized meets specific_goal (reading G1_harmonized_helps); reject otherwise (G2_refit_only or G3_no_gain).",
+    "metric_path": "decision.scale_harmonized_goal_met_and_beats_refit",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert and watch tier per year for control, refit_unchanged and scale_harmonized: the measures listed under acceptance.also_reported.",
+    "The per-year acceptance flags against control for both arms and against refit_unchanged for scale_harmonized, with the paired bootstrap intervals, and the harm check for 2014 to 2017."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json and config/operating-point-v3.json. The report gives precision with delivered recall and missed positive runs per year and tier, marks alert fallback years, and keeps the frozen-label result of docs/hard-negative-years-20261029.md visible for comparison (copied, not recomputed; a different basis and tier, never pooled).",
+  "limits": "The control is the stored pipeline and is not refitted; refit_unchanged is the refit-noise arm, and a gain is attributed to the harmonized labels only against it. Harmonized positives are a lower bound: many C-class XRA rows carry no region, regions may map to no HARP or to several, unavailable days lose their events, and completeness may differ by year and by solar activity. The class band is applied to SWPC operational classes; that HEK, V2 and relabelled M/X classes share this scale rests on docs/v2-label-inventory-audit.md and on the three exact matches of docs/event-source-review.md, not on a new check. Only XRS-B is rescaled; the 0.85 XRS-A factor does not enter the class. Event lists and NOAA_ARS are after-the-fact associations and revisions, acceptable for training labels and never used as inputs. Training windows from 2019-12-09 to 2021 keep their labels, which are true-unit labels already. 2014 to 2017 evaluation targets keep the scaled threshold, so a loss there is expected and is reported as a harm check, not judged. One factor, one cutover and one class band were fixed in advance; a null result says nothing about other harmonizations (for example lowering the evaluation threshold instead). Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows and positive runs, never independent events, and intervals are HARP-clustered. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No evaluation label in any label change, fit, calibration or threshold",
+    "No calibration-role or evaluation-role label changed: event lists change training-role labels only",
+    "No label change for a window whose prediction_end is after the cutover, and no event peaking at or after the cutover",
+    "No event-derived value as a model input",
+    "No scaling factor other than 0.7, no cutover other than 2019-12-09 00:00 UTC and no class band other than scaled C7.0 to C9.9",
+    "No event list dated on or after the cutover, none dated 2020 or later, and no download above 20 MB",
+    "No V2 event attachment, no HEK re-query, no GOES flux file",
+    "No candidate, year, measure or reading added or dropped after results",
+    "No hyperparameter, feature or recipe change, and no more than 24 constituent fits",
+    "No refit of the control and no change to its stored thresholds",
+    "No overwrite of an existing output directory",
+    "No model promotion, label set, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
