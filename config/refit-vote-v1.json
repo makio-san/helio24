@@ -1,0 +1,763 @@
+{
+  "id": "refit-vote-v1",
+  "status": "frozen_before_any_vote_result",
+  "date": "2026-12-08",
+  "goal": "Test whether a zero-fit fixed-majority vote of the stored refit arms of the adopted development basis (relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json), each member at its own stored prior-year alert threshold, raises 24-hour alert-tier precision against the stored control without more missed positive runs.",
+  "why": "Idea issue #43. Every refit arm on the adopted basis was judged alone against the stored control and none met the goal: docs/near-miss-weighting-20261126.md (N3_no_gain), docs/late-positive-weighting-20261207.md (L3_no_gain), docs/orbital-disk-20261201.md (S3_no_gain), docs/srs-evolution-20261127.md (S3_no_gain), docs/life-phase-20261126.md (L3_no_gain). docs/orbital-disk-20261201.md found srs_flag alert precision within 0.0085 of the control in every year, the size of refit noise. Each arm stored its own evaluation-year probabilities and its own prior-year watch and alert thresholds. A committee that alerts only when a fixed majority of members alert on the same window keeps alerts that the variants agree on and drops alerts carried by one refit or one input set (Guerra et al. 2020, arXiv:2008.00382, combining operational flare forecasts; Cooper et al. 2024, arXiv:2301.11562, majority vote over retrained models). No earlier protocol combines stored arms.",
+  "evidence": {
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "acceptance_source": "config/activity-history-v2.json",
+    "acceptance_source_sha256": "4c3da3f030a6154585c016e03277654e8ca1a86dd8275170deadd0b8d149064a",
+    "sources": {
+      "near_miss": {
+        "artifact": "artifacts/near_miss_weighting_20261126_r1",
+        "report_sha256": "03ffa9b2bc525fb3cf55855c71b0c9c60f6f41c5a50fd9667a4ea825f52dc5c4",
+        "phase1_sha256": "1e89be264456db4d4e3322a0f1ebba91ac208b3555accbc92fdb0009de35489c",
+        "thresholds_sha256": "24d0fb16dc6122a477ae36ee9b39e8dd923cd8309618e44f225973c1fa320240",
+        "protocol": "config/near-miss-weighting-v1.json",
+        "protocol_sha256": "7831b49802bb4ff7e9aa99def23582ade1bf25a758eb5fb1caed1450a1dafaed",
+        "report": "docs/near-miss-weighting-20261126.md",
+        "ledger_reading": "N3_no_gain",
+        "members": [
+          "near_miss_w3",
+          "uniform_matched"
+        ]
+      },
+      "late_positive": {
+        "artifact": "artifacts/late_positive_weighting_20261207_r1",
+        "report_sha256": "76fddf5ec34d9b4bc23df636ebc621f12af5cf664e82c4f95b3e07469e64f75b",
+        "phase1_sha256": "0388fc85e07400adcee8b201a1377e70830f73d0936f942bae56601c80cf3d28",
+        "thresholds_sha256": "25bf6b3a1c6a73915270c91f9bdef7dab740e22d3abbf1ab2c8d821be41ab79a",
+        "protocol": "config/late-positive-weighting-v1.json",
+        "protocol_sha256": "ba9c47447a154760d6808d05465b770f9dc8bebf87159fbd0c5571ddff6b17eb",
+        "report": "docs/late-positive-weighting-20261207.md",
+        "ledger_reading": "L3_no_gain",
+        "members": [
+          "late_positive_w3",
+          "uniform_positive_matched"
+        ]
+      },
+      "orbital_disk": {
+        "artifact": "artifacts/orbital_disk_20261201_r1",
+        "report_sha256": "e8955a32e6166329004b0283506614a1138681b28c6920a7b168a173dd5b66ff",
+        "phase1_sha256": "5a6dddce819cbbf1ca013f9aa4d0c250ab72c0178d77d14b129943a0fa71e61f",
+        "thresholds_sha256": "b2b28769994413e12aa3bc5c0e279cad2ced41d86be083fca7956ab8f5945fea",
+        "protocol": "config/orbital-disk-v1.json",
+        "protocol_sha256": "63bbe77308aef43d43210c8e1f996c445c04a049c7e7fe3b38c2b76a76fca641",
+        "report": "docs/orbital-disk-20261201.md",
+        "ledger_reading": "S3_no_gain",
+        "members": [
+          "srs_flag",
+          "orbital_phase",
+          "disk_position",
+          "both"
+        ]
+      },
+      "srs_evolution": {
+        "artifact": "artifacts/srs_evolution_20261127_r1",
+        "report_sha256": "2dbe1583c607646b7fa31c028d8dca1fce8d277099f5b8588812558bcb98b46d",
+        "phase1_sha256": "b3595807ef556f520fe24a9a8a9619c60aaa4f779e66f63add20521b2b87d98b",
+        "thresholds_sha256": "a51caf355a7ca1ccf92cb94a561f41ff605bb9e04d70b1f65705e80d6f50b011",
+        "protocol": "config/srs-evolution-v1.json",
+        "protocol_sha256": "be3f3a46478ac1ae0b2a087a07d0d0427f2fa4561fa4e2449e19420f2ebec39f",
+        "report": "docs/srs-evolution-20261127.md",
+        "ledger_reading": "S3_no_gain",
+        "members": [
+          "srs_static",
+          "srs_evolution"
+        ]
+      },
+      "life_phase": {
+        "artifact": "artifacts/life_phase_20261126_r1",
+        "report_sha256": "c305b5aa3f77024ef54b5e62518ec0d7fc96fbc80b7b6bcdead53fb167d4d129",
+        "phase1_sha256": "62489c3dfb77a14a44219bd509233be914534ea1bc4b7d80b263b61e9dd42feb",
+        "thresholds_sha256": "4d2901e3f055a5f2703ab4a5ccb9b694894c3017f0e88d20864ba21304271189",
+        "protocol": "config/life-phase-v1.json",
+        "protocol_sha256": "7339ad5fbd85fdcfc579e599c9c0b0635603fbd330119f1948c2fc6e451a74f2",
+        "report": "docs/life-phase-20261126.md",
+        "ledger_reading": "L3_no_gain",
+        "members": [
+          "age_only",
+          "life_phase"
+        ]
+      }
+    },
+    "hash_chain": "Per source: sha256 of report.json equals report_sha256; report.json phase1_sha256 and the sha256 of phase1.json equal phase1_sha256; the thresholds.json entry of phase1.json and the sha256 of thresholds.json equal thresholds_sha256; every probabilities_<year>.parquet equals its entry in phase1.json. Control: <control>/<year>/predictions.parquet and thresholds.json equal artifact_hashes of the control report.json. Any mismatch stops the run before an output is written.",
+    "stored_files": "Of each source only probabilities_<year>.parquet (harp, forecast_time and the member column) and thresholds.json are read; of the control only harp, forecast_time and ensemble of predictions.parquet in phase 1 and its target column in phase 2, and thresholds.json. models.joblib is never opened; the stored predictions_<year>.parquet, results.csv, intervals.csv and every label column of the sources are never read.",
+    "labels": "Evaluation labels come from the relabelled table through helio24.walk_forward.annual_fold. The target column stored beside the control probabilities must equal the table label for every evaluation window, or the run stops."
+  },
+  "inventory": {
+    "source": "Fixed on 2026-12-08 from the stored artifacts listed in agents/state/protocol-ledger.md and the stored control, before any vote was computed. Read for it: the member columns and keys of every probabilities_<year>.parquet, the thresholds.json of every source and the hash manifests. No member alarm was matched to a label and no vote was counted.",
+    "coverage": "Every source stores the six years 2014, 2015, 2016, 2017, 2022 and 2023, and in every year the evaluation keys (harp, forecast_time) of every member equal the keys of the stored control (counts under population). No member probability is missing or outside [0, 1]. The control thresholds stored by every source equal those of the stored control.",
+    "included": "Every refit arm of a protocol executed on the adopted basis with the 24-hour target and the relabelled table that stored evaluation-year probabilities and its own prior-year thresholds: 12 arms from 5 executions, plus the stored control.",
+    "excluded": [
+      "artifacts/activity_history_relabelled_20261112_r1 (history, flag): uses SGAS flare history, a different input channel named out of scope in #43; the owner's run, not an agent arm.",
+      "artifacts/horizon_72h_20261116_r1 (m72): a 72-hour target, not a 24-hour arm.",
+      "artifacts/alert_fp_activity_20261206_r1 and artifacts/alert_cooldown_20261125_r1: audits or alarm rules on the control, no refit arm.",
+      "Protocols frozen but not executed (config/within-harp-ranking-v1.json, config/horizon-contrast-v1.json, config/goes-scale-harmonization-v1.json and others): no stored arm exists; no member is added later.",
+      "The comparison_recall_0.95 thresholds stored beside every arm: not a tier of config/walk-forward-v2.json."
+    ]
+  },
+  "population": {
+    "source": "Rows of the evaluation keys per year, counted from the stored control predictions (keys only) and equal for every member. The runner recomputes them and stops when one differs.",
+    "2014": {
+      "evaluation_rows": 78351
+    },
+    "2015": {
+      "evaluation_rows": 70554
+    },
+    "2016": {
+      "evaluation_rows": 43142
+    },
+    "2017": {
+      "evaluation_rows": 19843
+    },
+    "2022": {
+      "evaluation_rows": 65593
+    },
+    "2023": {
+      "evaluation_rows": 96991
+    }
+  },
+  "control": {
+    "id": "control",
+    "definition": "Stored ensemble probabilities and stored per-year watch and alert thresholds of artifacts/walk_forward_v2_20261112_r1. No refit, no new threshold, no reproduction tolerance."
+  },
+  "members": [
+    {
+      "id": "control",
+      "source": "control",
+      "column": "ensemble",
+      "inputs": "The 96 SHARP summaries; the stored adopted pipeline.",
+      "in_vote_summaries": true,
+      "uses_noaa_ars_association": false
+    },
+    {
+      "id": "near_miss_w3",
+      "source": "near_miss",
+      "column": "near_miss_w3",
+      "inputs": "The 96 summaries; near-miss negatives weighted 3 in training.",
+      "in_vote_summaries": true,
+      "uses_noaa_ars_association": false
+    },
+    {
+      "id": "uniform_matched",
+      "source": "near_miss",
+      "column": "uniform_matched",
+      "inputs": "The 96 summaries; all negatives up-weighted to the same total as near_miss_w3.",
+      "in_vote_summaries": true,
+      "uses_noaa_ars_association": false
+    },
+    {
+      "id": "late_positive_w3",
+      "source": "late_positive",
+      "column": "late_positive_w3",
+      "inputs": "The 96 summaries; late positives of each training positive run weighted 3.",
+      "in_vote_summaries": true,
+      "uses_noaa_ars_association": false
+    },
+    {
+      "id": "uniform_positive_matched",
+      "source": "late_positive",
+      "column": "uniform_positive_matched",
+      "inputs": "The 96 summaries; all positives up-weighted to the same total as late_positive_w3.",
+      "in_vote_summaries": true,
+      "uses_noaa_ars_association": false
+    },
+    {
+      "id": "srs_flag",
+      "source": "orbital_disk",
+      "column": "srs_flag",
+      "inputs": "96 summaries plus disk__srs_available; the flag rests on the HARP having a NOAA number in NOAA_ARS that is listed in the SRS.",
+      "in_vote_summaries": false,
+      "uses_noaa_ars_association": true
+    },
+    {
+      "id": "orbital_phase",
+      "source": "orbital_disk",
+      "column": "orbital_phase",
+      "inputs": "96 summaries plus four orbital features.",
+      "in_vote_summaries": false,
+      "uses_noaa_ars_association": false
+    },
+    {
+      "id": "disk_position",
+      "source": "orbital_disk",
+      "column": "disk_position",
+      "inputs": "96 summaries plus disk__srs_available and three disk position features matched through NOAA_ARS.",
+      "in_vote_summaries": false,
+      "uses_noaa_ars_association": true
+    },
+    {
+      "id": "both",
+      "source": "orbital_disk",
+      "column": "both",
+      "inputs": "96 summaries plus the orbital and the disk features.",
+      "in_vote_summaries": false,
+      "uses_noaa_ars_association": true
+    },
+    {
+      "id": "srs_static",
+      "source": "srs_evolution",
+      "column": "srs_static",
+      "inputs": "96 summaries plus 13 SRS context features matched through NOAA_ARS.",
+      "in_vote_summaries": false,
+      "uses_noaa_ars_association": true
+    },
+    {
+      "id": "srs_evolution",
+      "source": "srs_evolution",
+      "column": "srs_evolution",
+      "inputs": "srs_static plus 7 SRS evolution features matched through NOAA_ARS.",
+      "in_vote_summaries": false,
+      "uses_noaa_ars_association": true
+    },
+    {
+      "id": "age_only",
+      "source": "life_phase",
+      "column": "age_only",
+      "inputs": "96 summaries plus the log hours since the first stored window of the HARP.",
+      "in_vote_summaries": false,
+      "uses_noaa_ars_association": false
+    },
+    {
+      "id": "life_phase",
+      "source": "life_phase",
+      "column": "life_phase",
+      "inputs": "age_only plus 36 life-phase features of the stored HARP record.",
+      "in_vote_summaries": false,
+      "uses_noaa_ars_association": false
+    }
+  ],
+  "votes": [
+    {
+      "id": "vote_summaries",
+      "members": [
+        "control",
+        "near_miss_w3",
+        "uniform_matched",
+        "late_positive_w3",
+        "uniform_positive_matched"
+      ],
+      "majority": 3,
+      "definition": "Alert on a window when at least 3 of the 5 members trained on the 96 summaries only alert, each at its own stored alert threshold. Watch the same way with the stored watch thresholds and the same majority. No member uses the NOAA_ARS association."
+    },
+    {
+      "id": "vote_all",
+      "members": [
+        "control",
+        "near_miss_w3",
+        "uniform_matched",
+        "late_positive_w3",
+        "uniform_positive_matched",
+        "srs_flag",
+        "orbital_phase",
+        "disk_position",
+        "both",
+        "srs_static",
+        "srs_evolution",
+        "age_only",
+        "life_phase"
+      ],
+      "majority": 7,
+      "definition": "Alert on a window when at least 7 of the 13 members alert, each at its own stored alert threshold. Watch the same way with the stored watch thresholds and the same majority."
+    }
+  ],
+  "vote_rule": {
+    "member_alarm": "A member alarms on a window when its stored probability is at or above its own stored threshold of the tier (the rule of helio24.calibration.cluster_intervals and scripts.audit_alarm_persistence.persistent_alarm with k 1).",
+    "majority": "The strict majority of an odd member list (helio24.refit_vote.strict_majority): 3 of 5 and 7 of 13. Fixed here; no other majority is computed or reported.",
+    "weights": "Every member has weight 1; no member is weighted, selected or dropped by any result.",
+    "fallback": "A vote year is marked alert fallback when at least one member's stored alert threshold is a fallback; fallback_members gives their number. It never changes the rule.",
+    "frozen_thresholds_note": "frozen_thresholds below copies the stored watch and alert thresholds and alert fallback flags of every member and year from the sources. They were selected by each source on the prior calendar year without evaluation labels. The runner stops when a stored value differs from this copy."
+  },
+  "frozen_thresholds": {
+    "2014": {
+      "control": {
+        "watch": 0.03112277183069719,
+        "alert": 0.46272813379967603,
+        "alert_fallback": false
+      },
+      "near_miss_w3": {
+        "watch": 0.030575856035325366,
+        "alert": 0.4459502383123354,
+        "alert_fallback": false
+      },
+      "uniform_matched": {
+        "watch": 0.030171699967042796,
+        "alert": 0.49239549870954885,
+        "alert_fallback": false
+      },
+      "late_positive_w3": {
+        "watch": 0.028135746755783113,
+        "alert": 0.39292477085643834,
+        "alert_fallback": false
+      },
+      "uniform_positive_matched": {
+        "watch": 0.030202114082880885,
+        "alert": 0.45867420356580835,
+        "alert_fallback": false
+      },
+      "srs_flag": {
+        "watch": 0.03073706943571609,
+        "alert": 0.4653200535838671,
+        "alert_fallback": false
+      },
+      "orbital_phase": {
+        "watch": 0.03126597937624635,
+        "alert": 0.4780027840306056,
+        "alert_fallback": false
+      },
+      "disk_position": {
+        "watch": 0.028860507496839164,
+        "alert": 0.4746631577119636,
+        "alert_fallback": false
+      },
+      "both": {
+        "watch": 0.029762251018894674,
+        "alert": 0.5049149733040977,
+        "alert_fallback": true
+      },
+      "srs_static": {
+        "watch": 0.02622983880329645,
+        "alert": 0.4404004831037333,
+        "alert_fallback": false
+      },
+      "srs_evolution": {
+        "watch": 0.025052244953946163,
+        "alert": 0.41844067284143777,
+        "alert_fallback": false
+      },
+      "age_only": {
+        "watch": 0.030863545906553654,
+        "alert": 0.4538309014627163,
+        "alert_fallback": false
+      },
+      "life_phase": {
+        "watch": 0.026869789995516508,
+        "alert": 0.43178131589844837,
+        "alert_fallback": false
+      }
+    },
+    "2015": {
+      "control": {
+        "watch": 0.03638316611575747,
+        "alert": 0.26311414655950605,
+        "alert_fallback": false
+      },
+      "near_miss_w3": {
+        "watch": 0.03747177468097658,
+        "alert": 0.2601278398027331,
+        "alert_fallback": false
+      },
+      "uniform_matched": {
+        "watch": 0.034318919517874746,
+        "alert": 0.2611268982091504,
+        "alert_fallback": false
+      },
+      "late_positive_w3": {
+        "watch": 0.02995366798193802,
+        "alert": 0.26339986992830533,
+        "alert_fallback": false
+      },
+      "uniform_positive_matched": {
+        "watch": 0.03677860913240672,
+        "alert": 0.25955932798303166,
+        "alert_fallback": false
+      },
+      "srs_flag": {
+        "watch": 0.0362908469764573,
+        "alert": 0.2627850682310362,
+        "alert_fallback": false
+      },
+      "orbital_phase": {
+        "watch": 0.03624564566840064,
+        "alert": 0.263549723541417,
+        "alert_fallback": false
+      },
+      "disk_position": {
+        "watch": 0.03775534006771905,
+        "alert": 0.26417769635165356,
+        "alert_fallback": false
+      },
+      "both": {
+        "watch": 0.037890621306151985,
+        "alert": 0.264173903229615,
+        "alert_fallback": false
+      },
+      "srs_static": {
+        "watch": 0.03495387128496478,
+        "alert": 0.26389454067655466,
+        "alert_fallback": false
+      },
+      "srs_evolution": {
+        "watch": 0.03597087559541934,
+        "alert": 0.2664035081566124,
+        "alert_fallback": false
+      },
+      "age_only": {
+        "watch": 0.036527810638414746,
+        "alert": 0.2632625574929802,
+        "alert_fallback": false
+      },
+      "life_phase": {
+        "watch": 0.04052378075100783,
+        "alert": 0.24917164033215272,
+        "alert_fallback": false
+      }
+    },
+    "2016": {
+      "control": {
+        "watch": 0.047112858460328144,
+        "alert": 0.25636728101574474,
+        "alert_fallback": false
+      },
+      "near_miss_w3": {
+        "watch": 0.05071616995749234,
+        "alert": 0.24187615573658372,
+        "alert_fallback": false
+      },
+      "uniform_matched": {
+        "watch": 0.04784409825666765,
+        "alert": 0.2573684031614358,
+        "alert_fallback": false
+      },
+      "late_positive_w3": {
+        "watch": 0.046248563807327545,
+        "alert": 0.25161128545439976,
+        "alert_fallback": false
+      },
+      "uniform_positive_matched": {
+        "watch": 0.04697769560260938,
+        "alert": 0.260004337293772,
+        "alert_fallback": false
+      },
+      "srs_flag": {
+        "watch": 0.04766900149031461,
+        "alert": 0.25334101275909077,
+        "alert_fallback": false
+      },
+      "orbital_phase": {
+        "watch": 0.04743644205254408,
+        "alert": 0.2579383444111488,
+        "alert_fallback": false
+      },
+      "disk_position": {
+        "watch": 0.04863312509026811,
+        "alert": 0.2660150851789598,
+        "alert_fallback": false
+      },
+      "both": {
+        "watch": 0.048393552515871616,
+        "alert": 0.2649681794602803,
+        "alert_fallback": false
+      },
+      "srs_static": {
+        "watch": 0.04764704747890415,
+        "alert": 0.24674700278161535,
+        "alert_fallback": false
+      },
+      "srs_evolution": {
+        "watch": 0.04952445395504215,
+        "alert": 0.23840644639913877,
+        "alert_fallback": false
+      },
+      "age_only": {
+        "watch": 0.04875741656488165,
+        "alert": 0.25247894030894086,
+        "alert_fallback": false
+      },
+      "life_phase": {
+        "watch": 0.04074124689439694,
+        "alert": 0.2504647645547886,
+        "alert_fallback": false
+      }
+    },
+    "2017": {
+      "control": {
+        "watch": 0.026958787877363142,
+        "alert": 0.4145497619969126,
+        "alert_fallback": false
+      },
+      "near_miss_w3": {
+        "watch": 0.027735235377236895,
+        "alert": 0.26371776691610244,
+        "alert_fallback": true
+      },
+      "uniform_matched": {
+        "watch": 0.025534075726325413,
+        "alert": 0.2960606293597936,
+        "alert_fallback": false
+      },
+      "late_positive_w3": {
+        "watch": 0.023557101671464034,
+        "alert": 0.2954872663844541,
+        "alert_fallback": false
+      },
+      "uniform_positive_matched": {
+        "watch": 0.025124981243605335,
+        "alert": 0.2643726878863328,
+        "alert_fallback": false
+      },
+      "srs_flag": {
+        "watch": 0.023930836827530493,
+        "alert": 0.4338423611100077,
+        "alert_fallback": false
+      },
+      "orbital_phase": {
+        "watch": 0.026762462648707363,
+        "alert": 0.4155203093501763,
+        "alert_fallback": false
+      },
+      "disk_position": {
+        "watch": 0.019305847286395887,
+        "alert": 0.39121442669719175,
+        "alert_fallback": false
+      },
+      "both": {
+        "watch": 0.019487826309420128,
+        "alert": 0.39583856936514356,
+        "alert_fallback": false
+      },
+      "srs_static": {
+        "watch": 0.02712644270997106,
+        "alert": 0.43079492308637235,
+        "alert_fallback": false
+      },
+      "srs_evolution": {
+        "watch": 0.021594830156303382,
+        "alert": 0.2594211211423665,
+        "alert_fallback": false
+      },
+      "age_only": {
+        "watch": 0.02406479758567548,
+        "alert": 0.43561398708902244,
+        "alert_fallback": false
+      },
+      "life_phase": {
+        "watch": 0.0235487631335189,
+        "alert": 0.3661404427366196,
+        "alert_fallback": false
+      }
+    },
+    "2022": {
+      "control": {
+        "watch": 0.018300118142528753,
+        "alert": 0.1569505348861493,
+        "alert_fallback": true
+      },
+      "near_miss_w3": {
+        "watch": 0.019709593479971095,
+        "alert": 0.14010848019409372,
+        "alert_fallback": true
+      },
+      "uniform_matched": {
+        "watch": 0.01892327436359265,
+        "alert": 0.1549369373008156,
+        "alert_fallback": true
+      },
+      "late_positive_w3": {
+        "watch": 0.01722986340045927,
+        "alert": 0.15003906337819978,
+        "alert_fallback": true
+      },
+      "uniform_positive_matched": {
+        "watch": 0.018726160986107458,
+        "alert": 0.14944499882567835,
+        "alert_fallback": true
+      },
+      "srs_flag": {
+        "watch": 0.018611306356944985,
+        "alert": 0.15744267317963256,
+        "alert_fallback": true
+      },
+      "orbital_phase": {
+        "watch": 0.01846360775259853,
+        "alert": 0.14391067990977358,
+        "alert_fallback": true
+      },
+      "disk_position": {
+        "watch": 0.018446945937347543,
+        "alert": 0.15727543878594807,
+        "alert_fallback": true
+      },
+      "both": {
+        "watch": 0.018412938600044622,
+        "alert": 0.15837278893677934,
+        "alert_fallback": true
+      },
+      "srs_static": {
+        "watch": 0.017550422596666466,
+        "alert": 0.1332739127137009,
+        "alert_fallback": true
+      },
+      "srs_evolution": {
+        "watch": 0.01684466943997244,
+        "alert": 0.12158571318398288,
+        "alert_fallback": true
+      },
+      "age_only": {
+        "watch": 0.019320333385580184,
+        "alert": 0.1515167960728623,
+        "alert_fallback": true
+      },
+      "life_phase": {
+        "watch": 0.021836202475657422,
+        "alert": 0.16413693489153533,
+        "alert_fallback": true
+      }
+    },
+    "2023": {
+      "control": {
+        "watch": 0.04049442077578931,
+        "alert": 0.26894051027191573,
+        "alert_fallback": false
+      },
+      "near_miss_w3": {
+        "watch": 0.04473227905280923,
+        "alert": 0.29346832961622393,
+        "alert_fallback": false
+      },
+      "uniform_matched": {
+        "watch": 0.04096340099732901,
+        "alert": 0.27771834168243315,
+        "alert_fallback": false
+      },
+      "late_positive_w3": {
+        "watch": 0.03776662452322407,
+        "alert": 0.26173051449001905,
+        "alert_fallback": false
+      },
+      "uniform_positive_matched": {
+        "watch": 0.039672779486922605,
+        "alert": 0.271025855849263,
+        "alert_fallback": false
+      },
+      "srs_flag": {
+        "watch": 0.04134099993651465,
+        "alert": 0.26888920127494265,
+        "alert_fallback": false
+      },
+      "orbital_phase": {
+        "watch": 0.03996300437482149,
+        "alert": 0.2696642801230089,
+        "alert_fallback": false
+      },
+      "disk_position": {
+        "watch": 0.04038385842882329,
+        "alert": 0.2625972460101984,
+        "alert_fallback": false
+      },
+      "both": {
+        "watch": 0.040923163942774454,
+        "alert": 0.2621906350761967,
+        "alert_fallback": false
+      },
+      "srs_static": {
+        "watch": 0.04313259123991269,
+        "alert": 0.28568730543277043,
+        "alert_fallback": false
+      },
+      "srs_evolution": {
+        "watch": 0.042657951019075394,
+        "alert": 0.3058319591624034,
+        "alert_fallback": false
+      },
+      "age_only": {
+        "watch": 0.04068993515428412,
+        "alert": 0.26476557093473463,
+        "alert_fallback": false
+      },
+      "life_phase": {
+        "watch": 0.040963875284697165,
+        "alert": 0.27487675317232696,
+        "alert_fallback": false
+      }
+    }
+  },
+  "features": "None new. The vote reads stored probabilities only.",
+  "order_of_operations": "Phase 1: hash chain of every source and of the control checked; stored thresholds compared with frozen_thresholds; per year the member probabilities aligned on identical keys (helio24.refit_vote.align_members) and the watch and alert vote counts computed. votes_<year>.parquet (keys, member probabilities and vote counts, no label), members.json and member_alerts.csv are written and their sha256 recorded in phase1.json. Phase 2: only then is the relabelled table loaded and are evaluation labels read. After phase 2 the phase 1 files must still have the recorded hashes, or the run fails.",
+  "budget": {
+    "fits": 0,
+    "new_thresholds": 0,
+    "votes": 2,
+    "majorities": "one per vote, fixed",
+    "members": 13,
+    "hyperparameter_search": 0,
+    "downloads": 0,
+    "candidates_after_results": 0,
+    "stop_rule": "The runner imports no model code, opens no models.joblib and stops when the budget in the protocol is not 0 fits and 0 new thresholds."
+  },
+  "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2022,
+    2023
+  ],
+  "alert_fallback_years": [
+    2022
+  ],
+  "years_note": "The years evaluated by the adopted pipeline and stored by every member. 2022 is an alert fallback year of the control and of every member; near_miss_w3 is also a fallback in 2017 and both in 2014 (frozen_thresholds). The runner stops when the stored control fallback flags differ from this list. 2018 to 2021 are skipped by the adopted pipeline and stay out.",
+  "acceptance": {
+    "tier": "alert",
+    "per_year_primary": {
+      "precision_higher_than_control": true,
+      "missed_positive_runs_not_above_control": true,
+      "window_recall_drop_at_most": 0.02
+    },
+    "per_year_primary_source": "Identical to acceptance.per_year_primary of config/activity-history-v2.json and computed by the same function (scripts.audit_activity_history_relabelled.acceptance). A vote year without any alert window has no precision and does not meet it.",
+    "all_year_primary": "per_year_primary against control holds in all six years for the same vote",
+    "cycle25_primary": "per_year_primary against control holds in both 2022 and 2023 for the same vote",
+    "bootstrap": "Paired HARP-cluster bootstrap of the alert precision difference vote minus control, 1000 draws, seed 24, 2.5 and 97.5 percent quantiles (scripts.audit_activity_history_relabelled.paired_precision_bootstrap). A missing interval counts as not above 0.",
+    "goal_against_control": "A vote meets the goal against control by the all-year path (all_year_primary) or by the cycle-25 path (cycle25_primary with the bootstrap lower bound above 0 in both 2022 and 2023).",
+    "secondary": "Reported, not judged: years in which alert precision is at least 0.50 per vote, against the control (3: 2014, 2015, 2017 per docs/activity-history-relabelled-20261112.md).",
+    "also_reported": [
+      "Per year, vote and tier (watch and alert) and for the control: TP, FP, FN, TN, precision with delivered window recall, HARP-cluster intervals, alert windows, positive runs, missed positive runs, episodes, episode precision, accuracy and always-negative accuracy, fallback flag and fallback_members",
+      "Per year and vote: alert_windows_differing_from_control, control_alert_windows_dropped and alert_windows_added_to_control",
+      "Per year and vote: the distribution of the number of alerting members (0 to the member count) on the control's alert TP windows, on the control's alert FP windows and on positive windows the control does not alert (vote_distribution.csv), descriptive",
+      "Per year and member: stored thresholds, fallback flag and the number of watch and alert windows (member_alerts.csv, no label), descriptive"
+    ],
+    "result_meaning": "A met goal justifies only an owner decision on a separate adoption protocol, which would need evidence beyond these already inspected years. It never changes alerts, thresholds, the operating point, the dashboard or the adopted pipeline."
+  },
+  "reading": {
+    "V1_summaries_vote_helps": "vote_summaries meets goal_against_control: a 3 of 5 majority of the summary-only arms raises alert precision by the frozen rule without the NOAA_ARS channel. Whether vote_all also meets it is reported. Outcome label result:goal-met.",
+    "V2_all_vote_only": "Otherwise, vote_all meets goal_against_control: a gain appears only with the members that use the after-the-fact NOAA_ARS association (srs_flag, disk_position, both, srs_static, srs_evolution) or the HARP record history (age_only, life_phase), and must be read with that channel. Outcome label result:partial.",
+    "V3_no_gain": "Otherwise: neither vote raises alert precision by the frozen rule. Reported as is, with the secondary and descriptive measures showing where it falls short. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one."
+  },
+  "acceptance_rule": {
+    "description": "Accept when vote_summaries meets goal_against_control (reading V1_summaries_vote_helps); reject otherwise (V2_all_vote_only or V3_no_gain).",
+    "metric_path": "decision.vote_summaries_goal_met",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert and watch tier per year for control, vote_summaries and vote_all: the measures listed under acceptance.also_reported.",
+    "The per-year acceptance flags against control for both votes, with the paired bootstrap intervals."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json and config/operating-point-v3.json. The report gives precision with delivered recall and missed positive runs per year and tier, marks alert fallback years, and keeps the frozen-label results of the stored pipeline visible for comparison (copied from tracked reports, not recomputed; a different basis, never pooled).",
+  "adaptive_evidence": "Every member year is already-inspected adaptive development evidence: each member's evaluation-year alert precision, recall and missed positive runs for 2014, 2015, 2016, 2017, 2022 and 2023 were read and reported in the five member reports before this protocol, and the idea was motivated by those results. The fixed member list (every stored 24-hour refit arm of the basis, none selected by result), the fixed strict majorities and the stored thresholds are the guard against picking winners; they do not make the years independent. The vote result is adaptive development evidence, never an independent test, and every report of it says so.",
+  "limits": "The members share the 96 summaries, the recipes, the folds and the calibration years, so their errors are strongly correlated and a vote can only remove alerts on which they disagree; it cannot find a flare that most members miss. The control is a member of both votes and also the reference. Each member keeps its own prior-year threshold, so members with a fallback threshold (all in 2022, near_miss_w3 in 2017, both in 2014) vote at their best-precision fallback. The two majorities were fixed in advance; a null result says nothing about other majorities, weights or member sets. srs_flag, disk_position, both, srs_static and srs_evolution use the NOAA_ARS association fixed after the fact, which the relabelled labels also rest on, so vote_all inherits that channel and vote_summaries does not; age_only and life_phase use the stored HARP record. Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows and positive runs, never independent events, and intervals are HARP-clustered. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No fit, refit, calibration or new threshold of any kind",
+    "No member added, dropped or weighted, and no majority other than 3 of 5 and 7 of 13",
+    "No member threshold other than its stored prior-year threshold in frozen_thresholds",
+    "No evaluation label before phase 1 is written and hashed",
+    "No label column of any source read; of the control only the target column, in phase 2",
+    "No models.joblib opened",
+    "No candidate, year, measure or reading added or dropped after results",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
