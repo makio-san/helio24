@@ -1,0 +1,247 @@
+{
+  "id": "prior-fold-trend-stack-v1",
+  "status": "frozen_before_any_candidate_result",
+  "date": "2026-12-08",
+  "goal": "Test whether a small logistic stack of the two stored constituent logits, alone or with the causal 6 and 24 hour change of the control logit of the same HARP, trained on the previous fold's stored out-of-sample predictions, raises 24-hour alert-tier precision on the adopted development basis (relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json) without more missed positive runs, against the stored control at its stored prior-year thresholds and beyond restacking the control logit alone.",
+  "why": "Idea issue #45. The alert uses a fixed 0.45/0.55 blend of the two calibrated constituents (config/walk-forward-v1.json, never re-estimated) and the score of the current hour alone. docs/alert-cooldown-20261125.md found lingering windows the largest class of control alert false positives in 2015, 2016, 2017, 2022 and 2023, while cutting long alert episodes did not help (C3_no_gain), so episode length is not the signal; this protocol uses the direction of the score instead. Unlike config/within-harp-ranking-v1.json and config/horizon-contrast-v1.json it fits no new score and needs no calibration-year control scores, so it opens no models.joblib, refits no recipe and does not depend on the control refit tolerance of issue #33. Unlike config/srs-evolution-v1.json and config/life-phase-v1.json the change is of the model score, not of input features.",
+  "feasibility": {
+    "stored_prediction_years": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2022,
+      2023
+    ],
+    "skipped_by_the_adopted_pipeline": {
+      "2018": "No evaluable positives (2018/split.json of the control)",
+      "2019": "Skipped by the adopted pipeline; no stored predictions",
+      "2020": "Skipped by the adopted pipeline; no stored predictions",
+      "2021": "Training/calibration lacks both classes: calibration (2021/split.json of the control)"
+    },
+    "evaluable_years": [
+      2015,
+      2016,
+      2017,
+      2023
+    ],
+    "stack_training_year": {
+      "2015": 2014,
+      "2016": 2015,
+      "2017": 2016,
+      "2023": 2022
+    },
+    "not_evaluable": {
+      "2014": "The stack of 2014 would be trained on stored 2013 predictions, which do not exist (2013 is no evaluation year of config/walk-forward-v2.json).",
+      "2022": "The stack of 2022 would be trained on stored 2021 predictions, which do not exist (the 2021 fold was skipped). Getting them would need a refit of the 2022 control constituents on the 2021 calibration year, which is outside this protocol and is the subject of issue #33."
+    },
+    "cycle25_path": "The two-year cycle-25 path (2022 and 2023) of earlier protocols does not survive: 2022 cannot be evaluated, and with it the control's only alert fallback year (2022) leaves the evaluated set. Only 2023 remains in cycle 25, so the cycle-25 path of this protocol is a one-year path on 2023 with a HARP-cluster bootstrap condition. It is weaker evidence than a two-year path and the report must say so.",
+    "fold_identity": "For every evaluable year Y, the stored Y-1 prediction windows are exactly the calibration windows of the control fold Y (same keys and stored targets equal to the relabelled table), and stored Y-1 and Y predictions share no HARP (annual_fold removes shared HARPs). The runner checks both before any fit.",
+    "honest_build": "Feasible without new recipe fits: every input is a stored probability or a stored prior-year label. Counts below are of rows, HARPs, positives of the stack training years and availability of the 6 and 24 hour lag windows; none depends on a candidate's predictions."
+  },
+  "evidence": {
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "base_protocol": "config/walk-forward-v1.json",
+    "base_protocol_sha256": "7c48fd7381456bee22f928b44da537880f06b4d70fd2b38b822279474c616303",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "acceptance_source": "config/activity-history-v2.json",
+    "acceptance_source_sha256": "4c3da3f030a6154585c016e03277654e8ca1a86dd8275170deadd0b8d149064a",
+    "direction_source": "config/alert-cooldown-v1.json",
+    "direction_source_sha256": "ebae981393830c7b53ed1ff4cce68f8e9a4ebfcdb4b25c8e701fe76224053690",
+    "stored_files": "Per year 2014, 2015, 2016, 2017, 2022 and 2023: <control>/<year>/predictions.parquet, and per evaluable year <control>/<year>/thresholds.json; each must match its sha256 in artifact_hashes of the control report.json. models.joblib is never opened.",
+    "labels": "Only the metadata columns of the relabelled table shards are read (every shard checked against the table report). The stored target of the stack training year must equal the table label of the control fold's calibration windows, and the stored target of the evaluation year must equal the table label, or the run stops. In phase 1 the evaluation-year predictions are read with the columns harp, forecast_time, logistic, xgboost and ensemble only."
+  },
+  "population": {
+    "source": "Counted from the stored predictions of artifacts/walk_forward_v2_20261112_r1 (keys and stack training year targets only) before any stack fit. lag windows are those with a window of the same HARP exactly 6 or 24 hours earlier in the same stored year. The runner recomputes every count in phase 1 and stops when one differs.",
+    "2015": {
+      "training_year": 2014,
+      "training_rows": 78351,
+      "training_positives": 2436,
+      "training_harps": 637,
+      "training_d6_available": 70772,
+      "training_d24_available": 61685,
+      "evaluation_rows": 70554,
+      "evaluation_harps": 600,
+      "evaluation_d6_available": 64088,
+      "evaluation_d24_available": 55582,
+      "shared_harps": 0
+    },
+    "2016": {
+      "training_year": 2015,
+      "training_rows": 70554,
+      "training_positives": 1461,
+      "training_harps": 600,
+      "training_d6_available": 64088,
+      "training_d24_available": 55582,
+      "evaluation_rows": 43142,
+      "evaluation_harps": 357,
+      "evaluation_d6_available": 39338,
+      "evaluation_d24_available": 34331,
+      "shared_harps": 0
+    },
+    "2017": {
+      "training_year": 2016,
+      "training_rows": 43142,
+      "training_positives": 214,
+      "training_harps": 357,
+      "training_d6_available": 39338,
+      "training_d24_available": 34331,
+      "evaluation_rows": 19843,
+      "evaluation_harps": 163,
+      "evaluation_d6_available": 18153,
+      "evaluation_d24_available": 15928,
+      "shared_harps": 0
+    },
+    "2023": {
+      "training_year": 2022,
+      "training_rows": 65593,
+      "training_positives": 2190,
+      "training_harps": 544,
+      "training_d6_available": 59501,
+      "training_d24_available": 50430,
+      "evaluation_rows": 96991,
+      "evaluation_harps": 751,
+      "evaluation_d6_available": 88786,
+      "evaluation_d24_available": 76472,
+      "shared_harps": 0
+    }
+  },
+  "control": {
+    "id": "control",
+    "definition": "Stored ensemble probabilities (0.45 logistic plus 0.55 xgboost of the stored calibrated constituents; the runner checks the identity within 1e-12) and stored per-year watch and alert thresholds of artifacts/walk_forward_v2_20261112_r1. No new threshold and no refit."
+  },
+  "candidates": [
+    {
+      "id": "restack_control",
+      "definition": "Matched control for the stacking and prior-fold threshold step: the prior-fold logistic stack with the control logit as its only input. It carries the same model change between training and evaluation year and the same in-sample threshold choice as the other stacks and isolates them. Because it is monotone in one input, its alerts can differ from the control's only through the threshold step; alert_windows_differing_from_control is reported."
+    },
+    {
+      "id": "restack_constituents",
+      "definition": "Prior-fold logistic stack of logit(logistic) and logit(xgboost) of the stored calibrated constituents: the blend weights are learned instead of fixed at 0.45/0.55."
+    },
+    {
+      "id": "trend_stack",
+      "definition": "Prior-fold logistic stack of logit(logistic), logit(xgboost), d6, d24, missing_d6 and missing_d24 (helio24.score_trend.stack_inputs): d6 and d24 are the control logit at t minus the control logit of the same HARP at exactly t - 6 and t - 24 hours, taken from the same stored prediction year only; 0 with a missing indicator of 1 when that window is absent."
+    }
+  ],
+  "stack": {
+    "inputs": {
+      "restack_control": [
+        "control_logit"
+      ],
+      "restack_constituents": [
+        "logit_logistic",
+        "logit_xgboost"
+      ],
+      "trend_stack": [
+        "logit_logistic",
+        "logit_xgboost",
+        "d6",
+        "d24",
+        "missing_d6",
+        "missing_d24"
+      ]
+    },
+    "clip": 1e-06,
+    "logit": "Every stored probability is clipped to [1e-6, 1 - 1e-6] before the logit (helio24.score_trend.clipped_logit).",
+    "logistic": {
+      "C": 1.0,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "random_state": 24
+    },
+    "definition": "helio24.within_harp.fit_stack: StandardScaler then LogisticRegression with the settings above, fitted per evaluable year and candidate on every stored window of the stack training year (the previous year) with its stored target. The fixed C of 1.0 on tens of thousands of standardized rows is the setting of config/within-harp-ranking-v1.json; there is no penalty search, no sign constraint, no interaction and no second stack. The stacked probability on the evaluation year is the candidate's probability.",
+    "thresholds": "Per candidate and evaluable year the watch threshold (window recall 0.90) and the alert threshold (precision 0.50, recall floor 0.10, best-precision fallback with flag) are selected with scripts.rebuild_walk_forward_v2.select_thresholds and the tiers of config/walk-forward-v2.json on the candidate's own stacked probabilities of the stack training year, then applied unchanged to the evaluation year."
+  },
+  "order_of_operations": "Phase 1: for each evaluable year Y every label at or after Y is hidden before the control fold is rebuilt with helio24.walk_forward.annual_fold; its audit must equal the control report's fold audit (except the hidden evaluation positives). The stored Y-1 predictions (keys, logistic, xgboost, ensemble, target) must equal the fold's calibration windows and labels, and the stored Y predictions are read without target. Within phase 1, fold Y reads labels of year Y-1 only: a year evaluated in one fold is the stack training year of the next, which is the walk-forward design, and no stack or threshold of fold Y sees a label at or after Y. Stack inputs, the 3 stack fits and their thresholds follow. thresholds.json, stacks.json, population.csv and probabilities_<year>.parquet (evaluation keys, stack inputs and candidate probabilities, no label) are written and their sha256 recorded in phase1.json. Phase 2: only then are evaluation labels read. After phase 2 the phase 1 files must still have the recorded hashes, or the run fails.",
+  "budget": {
+    "candidates": 3,
+    "years": 4,
+    "recipe_fits": 0,
+    "control_refits": 0,
+    "stack_fits": 12,
+    "stack_fits_detail": "per evaluable year one prior-fold logistic stack for each of the 3 candidates",
+    "hyperparameter_search": 0,
+    "downloads": 0,
+    "new_thresholds": "2 tiers x 3 candidates x 4 years, each selected once on the stack training year",
+    "candidates_after_results": 0,
+    "stop_rule": "The runner counts stack fits and stops when the count would exceed or does not equal its budget."
+  },
+  "years": [
+    2015,
+    2016,
+    2017,
+    2023
+  ],
+  "alert_fallback_years": [],
+  "years_note": "The evaluable years of the feasibility block. None of them is an alert fallback year of the control; the runner stops when the stored fallback flags differ from this list. Fallback flags of the candidates' own alert thresholds are reported per year and marked in the report. 2014 and 2022 are evaluated by the adopted pipeline but cannot be evaluated here; 2018 to 2021 are skipped by the adopted pipeline.",
+  "acceptance": {
+    "tier": "alert",
+    "per_year_primary": {
+      "precision_higher_than_control": true,
+      "missed_positive_runs_not_above_control": true,
+      "window_recall_drop_at_most": 0.02
+    },
+    "per_year_primary_source": "Identical to acceptance.per_year_primary of config/activity-history-v2.json and computed by the same function (scripts.audit_activity_history_relabelled.acceptance). A candidate year without any alert window has no precision and does not meet it.",
+    "all_year_primary": "per_year_primary against control holds in all four evaluable years (2015, 2016, 2017, 2023) for the same candidate",
+    "cycle25_primary": "per_year_primary against control holds in 2023 for the candidate (2023 is the only evaluable cycle-25 year, see feasibility.cycle25_path)",
+    "bootstrap": "Paired HARP-cluster bootstrap of the alert precision difference candidate minus control, 1000 draws, seed 24, 2.5 and 97.5 percent quantiles (scripts.audit_activity_history_relabelled.paired_precision_bootstrap). A missing interval counts as not above 0.",
+    "goal_against_control": "A candidate meets the goal against control by the all-year path (all_year_primary) or by the cycle-25 path (cycle25_primary with the bootstrap lower bound above 0 in 2023).",
+    "beats_restack": "In a year, restack_constituents or trend_stack beats restack_control when per_year_primary holds with restack_control in the place of control: alert precision higher, missed positive runs not above, window recall at most 0.02 lower. Each candidate uses its own prior-fold thresholds.",
+    "specific_goal": "restack_constituents or trend_stack meets the goal against control by a path and beats restack_control in every year of that same path (all four years for the all-year path, 2023 for the cycle-25 path). Each is judged on its own; both are reported.",
+    "secondary": "Reported, not judged: years in which alert precision is at least 0.50 per candidate, against the control.",
+    "descriptive_named_in_advance": [
+      "trend_beats_constituents: per year, whether trend_stack meets per_year_primary with restack_constituents in the place of control, and the paired HARP-cluster bootstrap interval of their alert precision difference. It attributes a gain to the score trend rather than to learned blend weights; descriptive, it never changes the reading.",
+      "Alert FP shares of the direction classes early, lingering, between, flaring_harp_other and never_flaring_harp (scripts.audit_alert_cooldown.direction_classes) per candidate and year, against the control.",
+      "Alert FP share within 72 hours of a positive window of the same HARP and share from never-flaring HARPs (scripts.audit_cycle25_relabelled.alert_false_positive_origin).",
+      "Within-flaring-HARP AP and region AP of each candidate (scripts.audit_cycle25.decomposition)."
+    ],
+    "also_reported": [
+      "Per year, candidate and tier (watch and alert): TP, FP, FN, TN, precision with delivered window recall, HARP-cluster intervals, positive runs, missed positive runs, alert episodes, hit episodes, median alert delay in hours, accuracy and always-negative accuracy, fallback flag",
+      "Average precision, descriptive",
+      "precision_at_control_recall: the candidate's precision at the evaluation-year threshold that delivers the control's alert recall; oracle-matched, uses evaluation labels and is never deployable",
+      "Paired HARP-cluster bootstrap intervals of the alert precision difference of restack_constituents and trend_stack minus restack_control, descriptive",
+      "alert_windows_differing_from_control per candidate and year",
+      "Per year: the population counts above and the stack coefficients, intercept, input means and scales of every candidate"
+    ],
+    "result_meaning": "A met goal justifies only an owner decision on a separate adoption protocol. It never changes alerts, thresholds, ensemble weights, the operating point, the dashboard or the adopted pipeline."
+  },
+  "reading": {
+    "T1_stack_helps": "restack_constituents or trend_stack meets specific_goal: a prior-fold stack of the constituent logits, with or without the causal score trend, raises alert precision by the frozen rule beyond restacking the control logit alone. Every candidate that meets it is named; none is selected. Outcome label result:goal-met.",
+    "T2_restack_or_unattributed": "Otherwise, restack_control, restack_constituents or trend_stack meets goal_against_control: a gain over the stored pipeline that is not attributed to the new inputs (the restack shares it, or no new stack beats the restack in every year of its path). Every candidate that meets the goal is named; none is selected. Outcome label result:partial.",
+    "T3_no_gain": "Otherwise: no candidate raises alert precision by the frozen rule. Reported as is, with the secondary and descriptive measures showing where it falls short. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one."
+  },
+  "acceptance_rule": {
+    "description": "Accept when at least one of restack_constituents and trend_stack meets specific_goal (reading T1_stack_helps); reject otherwise (T2_restack_or_unattributed or T3_no_gain).",
+    "metric_path": "decision.specific_candidates_meeting_goal",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert and watch tier per year for control, restack_control, restack_constituents and trend_stack: the measures listed under acceptance.also_reported and acceptance.descriptive_named_in_advance.",
+    "The per-year acceptance flags against control for all three candidates and against restack_control for restack_constituents and trend_stack, with the paired bootstrap intervals."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json and config/operating-point-v3.json. The report gives precision with delivered recall and missed positive runs per year and tier, marks alert fallback years, states that 2014 and 2022 are not evaluated and why, and keeps the frozen-label results of the stored pipeline visible for comparison (copied from tracked reports, not recomputed; a different basis, never pooled).",
+  "limits": "The stack is trained on the previous fold's out-of-sample predictions, made by a model one year older than the evaluated one, so it is applied across a model change; restack_control carries the same shift and isolates it. The thresholds of every stack are chosen on the stack's own training year, in sample for a model of at most 6 coefficients; restack_control has the same property. The control's thresholds were chosen on the same calendar year but with the newer model's calibrated scores, so the candidates and the control differ in this step too. The 2017 stack is trained on 2016, which holds 214 positive windows. Only four years are evaluable and only 2023 in cycle 25; the control's fallback year 2022 is not evaluated, so the cycle-25 path rests on one year with a HARP-cluster bootstrap and is weaker than the two-year paths of earlier protocols. d6 and d24 are missing at the start of every HARP, after data gaps and in the first hours of each year, by construction. One stack setting per candidate was fixed in advance; a null result says nothing about other trend windows, other stackers or other inputs. Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows and positive runs, never independent events, and intervals are HARP-clustered. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No evaluation-year label in any stack input, stack fit or threshold",
+    "No stack fitted on any row outside the stack training year",
+    "No label column in the stack inputs, and no score trend taken across years or HARPs",
+    "No candidate, year, measure or reading added or dropped after results",
+    "No hyperparameter, input or stack setting change, and no more than 12 stack fits",
+    "No recipe fit and no control refit; no change to the control's stored probabilities or thresholds",
+    "No models.joblib opened",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, ensemble weight, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
