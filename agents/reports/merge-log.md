@@ -28,3 +28,4 @@ One line per pull request the release-merger considered. Appended by the merger 
 | 2026-12-08T20:59Z | #48 | agents/protocol-author-2026-12-08 | 83b108b | merged | protocol PR; all gates held, tests on merged result 599 passed, 6 skipped |
 | 2026-12-08T20:59Z | #49 | agents/protocol-author-2026-12-08-2 | 179afdf | merged | protocol PR; all gates held, tests on merged result 625 passed, 6 skipped |
 | 2026-12-08T20:59Z | #51 | agents/experimenter-2026-12-08 | 7aae971 | merged | execution PR (failed run ledger line); protocol on main, all gates held, tests 625 passed, 6 skipped; evidence goes_scale_harmonization_20261208_r1 promoted |
+| 2026-12-09T11:24Z | #52 | agents/protocol-author-2026-12-09 | 4dd4d00 | merged | protocol PR adds four new files only; all gates held, tests on merged result 651 passed, 6 skipped, same tree as the new main; evidence: none |
