@@ -1,0 +1,206 @@
+{
+  "id": "harp-bagging-v1",
+  "status": "frozen_before_any_candidate_result",
+  "date": "2026-12-09",
+  "goal": "Test whether the mean of 3 refits of the unchanged walk-forward-v1 recipes, each fitted on a HARP-clustered bootstrap resample of the training role (bagging), raises 24-hour alert-tier precision on the adopted development basis (relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json) against the stored control without more missed positive runs, and whether it does so beyond a single refit of the unchanged recipes on the full training role.",
+  "why": "Idea issue #44. The adopted recipes are refitted once per year and are deterministic (config/walk-forward-v1.json: subsample 1, colsample_bytree 1, fixed random_state), so a seed change alone gives no variance and resampling is needed to see refit variance. docs/orbital-disk-20261201.md found srs_flag, a refit with one added flag, within 0.0085 of the control's alert precision in every year, the size of refit noise, so part of the alert ranking may be refit variance rather than signal. Bagging averages refits on bootstrap resamples (Breiman's bagging, extended by Cooper et al. 2024, arXiv:2301.11562, who bootstrap the training set and find arbitrary decisions between replicates; D'Amour et al. 2020, arXiv:2011.03395, on underspecification; Guerra et al. 2020, arXiv:2008.00382, combined flare forecasts beat the best member in most ensembles). Issue #33: a refit cannot reproduce the stored control to 1e-09 in the agent environment, so the matched comparison that attributes a gain to bagging is refit against refit (bag3 against refit_unchanged), and the control is the stored pipeline checked by sha256 only. config/refit-vote-v1.json combines stored arms of earlier protocols without fitting; no earlier protocol resamples the training role.",
+  "evidence": {
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "base_protocol": "config/walk-forward-v1.json",
+    "base_protocol_sha256": "7c48fd7381456bee22f928b44da537880f06b4d70fd2b38b822279474c616303",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "acceptance_source": "config/activity-history-v2.json",
+    "acceptance_source_sha256": "4c3da3f030a6154585c016e03277654e8ca1a86dd8275170deadd0b8d149064a",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json; each must match its sha256 in artifact_hashes of the control report.json. models.joblib is never opened.",
+    "labels": "Training, calibration and evaluation labels come from the relabelled table unchanged. The target column stored beside the control probabilities must equal the table label for every evaluation window, or the run stops."
+  },
+  "population": {
+    "source": "Counted from the relabelled table with helio24.walk_forward.annual_fold on the table with every label at or after the evaluation year hidden, before any fit. Training and calibration label counts, HARP counts and evaluation row counts only; nothing depends on a prediction, a resample or an evaluation label. train_rows, train_positives, train_negatives, calibration_rows, calibration_positives and evaluation_rows equal the population of config/goes-scale-harmonization-v1.json. The runner recomputes all eight counts and stops when one differs.",
+    "2014": {
+      "train_rows": 150935,
+      "train_positives": 3161,
+      "train_negatives": 147774,
+      "train_harps": 1172,
+      "flaring_train_harps": 60,
+      "calibration_rows": 76710,
+      "calibration_positives": 1455,
+      "evaluation_rows": 78351
+    },
+    "2015": {
+      "train_rows": 228635,
+      "train_positives": 4616,
+      "train_negatives": 224019,
+      "train_harps": 1763,
+      "flaring_train_harps": 93,
+      "calibration_rows": 78351,
+      "calibration_positives": 2436,
+      "evaluation_rows": 70554
+    },
+    "2016": {
+      "train_rows": 307980,
+      "train_positives": 7129,
+      "train_negatives": 300851,
+      "train_harps": 2400,
+      "flaring_train_harps": 138,
+      "calibration_rows": 70554,
+      "calibration_positives": 1461,
+      "evaluation_rows": 43142
+    },
+    "2017": {
+      "train_rows": 379962,
+      "train_positives": 8638,
+      "train_negatives": 371324,
+      "train_harps": 3000,
+      "flaring_train_harps": 167,
+      "calibration_rows": 43142,
+      "calibration_positives": 214,
+      "evaluation_rows": 19843
+    },
+    "2022": {
+      "train_rows": 466206,
+      "train_positives": 9141,
+      "train_negatives": 457065,
+      "train_harps": 3715,
+      "flaring_train_harps": 174,
+      "calibration_rows": 29887,
+      "calibration_positives": 377,
+      "evaluation_rows": 65593
+    },
+    "2023": {
+      "train_rows": 496391,
+      "train_positives": 9518,
+      "train_negatives": 486873,
+      "train_harps": 3970,
+      "flaring_train_harps": 186,
+      "calibration_rows": 65593,
+      "calibration_positives": 2190,
+      "evaluation_rows": 96991
+    }
+  },
+  "control": {
+    "id": "control",
+    "definition": "Stored ensemble probabilities and stored per-year watch and alert thresholds of artifacts/walk_forward_v2_20261112_r1. No refit, no new threshold and no reproduction tolerance: the stored files are checked by sha256 only, so the control refit tolerance of issue #33 does not apply."
+  },
+  "candidates": [
+    {
+      "id": "refit_unchanged",
+      "definition": "One refit of the unchanged walk-forward-v1 recipes on the 96 summaries and the full training role of each fold, unweighted (scripts.audit_near_miss_weighting.fit_weighted with weight one), sigmoid calibration on the prior year, ensemble 0.45 logistic and 0.55 XGBoost. Refit-noise arm, as refit_unchanged in config/goes-scale-harmonization-v1.json; it is not required to reproduce the stored control."
+    },
+    {
+      "id": "bag3",
+      "definition": "3 members. Member s (seed s in 1, 2, 3) is the same refit as refit_unchanged on the HARP bootstrap resample of seed s of the training role (bagging.resample), calibrated on the unchanged prior year as the control is. The bag3 probability is the arithmetic mean of the 3 calibrated member ensemble probabilities, on the calibration role and on the evaluation role. bag3 thresholds are selected on the bag3 calibration probabilities."
+    }
+  ],
+  "bagging": {
+    "members": 3,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "unit": "harp",
+    "aggregation": "mean",
+    "fixed": "3 members, seeds 1, 2 and 3, the HARP as resampling unit and the arithmetic mean of calibrated member probabilities are fixed here before any result. No second member count, seed set or aggregation; no member is dropped or reweighted after results.",
+    "resample": "Per year and seed, helio24.harp_bootstrap.resample_rows on the training role of the fold (after helio24.walk_forward.annual_fold purged boundary windows and removed shared HARPs, with every label at or after the evaluation year hidden): the n distinct training HARPs are sorted, n indices are drawn with replacement by numpy.random.default_rng(seed).integers(0, n, n), and every training window of a drawn HARP is kept as many times as its HARP is drawn. A HARP that is not drawn contributes no window. The draw depends only on the set of training HARP numbers, never on a label, time or feature.",
+    "weight": "The draw count acts as a weight by repeating rows, so the median imputer, the standard scaler and both final estimators see the bootstrap sample; no sample_weight is passed. Calibration and evaluation rows are never resampled or weighted.",
+    "class_check": "A resample without a positive or without a negative training window stops the run before its fit; no redraw.",
+    "recorded": "Per year and member: seed, training HARPs, distinct HARPs drawn, out-of-bag HARPs, flaring HARPs drawn, maximum draw count, bootstrap rows, positives and negatives, and the sha256 of the HARP draw counts (resamples.csv); the draw count of every training HARP (draws.parquet). Both are phase 1 files."
+  },
+  "features": "The 96 SHARP summaries only (helio24.data.FEATURE_COLUMNS); no context, history, event or sequence features.",
+  "training": "Expanding annual walk-forward with helio24.walk_forward.annual_fold on the relabelled table: training before the calibration year, calibration on the prior calendar year, evaluation on the year. Models and hyperparameters of config/walk-forward-v1.json unchanged, unweighted sigmoid calibration on the prior year with the unchanged labels, ensemble 0.45 logistic and 0.55 XGBoost, no hyperparameter search. Per arm and year the watch threshold (prior-year window recall 0.90) and the alert threshold (prior-year precision 0.50, recall floor 0.10, fallback flag) are selected once on calibration-year probabilities with scripts.rebuild_walk_forward_v2.select_thresholds and the tiers of config/walk-forward-v2.json. Each member also gets its own thresholds by the same rule, for the descriptive noise band only.",
+  "order_of_operations": "Phase 1: for each year every label at or after the evaluation year is hidden before the fold is built, the population is checked, the resamples are drawn, fits, calibration and thresholds follow. thresholds.json, resamples.csv, draws.parquet and probabilities_<year>.parquet (evaluation keys and arm probabilities of refit_unchanged, bag3 and the three members, no label) are written and their sha256 recorded in phase1.json. Phase 2: only then are evaluation labels read. After phase 2 the phase 1 files must still have the recorded hashes, or the run fails.",
+  "budget": {
+    "candidate_recipes": 2,
+    "members": 3,
+    "years": 6,
+    "constituents": 2,
+    "constituent_fits": 48,
+    "constituent_fits_formula": "(1 refit_unchanged + 3 bag3 members) x 2 constituents x 6 years = 48, within the limit of about 50 set for this idea; no replicate or year was cut.",
+    "hyperparameter_search": 0,
+    "seeds": 3,
+    "new_thresholds": "2 tiers x (2 candidates + 3 members) x 6 years, each selected once on the prior year; member thresholds are descriptive only",
+    "downloads": 0,
+    "candidates_after_results": 0,
+    "stop_rule": "The runner counts constituent fits and stops when the count would exceed or does not equal 48, and refuses a protocol whose budget exceeds 50."
+  },
+  "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2022,
+    2023
+  ],
+  "alert_fallback_years": [
+    2022
+  ],
+  "years_note": "The development years evaluated by the adopted pipeline. 2022 is an alert fallback year of the control: its stored alert threshold is the best-precision fallback because prior-year precision 0.50 was unreachable. The runner stops when the stored fallback flags differ from this list. Fallback flags of the arms' own alert thresholds are reported per year and marked in the report. 2018 to 2021 are skipped by the adopted pipeline as evaluation years; their windows enter training and calibration as in the control.",
+  "acceptance": {
+    "tier": "alert",
+    "per_year_primary": {
+      "precision_higher_than_control": true,
+      "missed_positive_runs_not_above_control": true,
+      "window_recall_drop_at_most": 0.02
+    },
+    "per_year_primary_source": "Identical to acceptance.per_year_primary of config/activity-history-v2.json and computed by the same function (scripts.audit_activity_history_relabelled.acceptance). An arm year without any alert window has no precision and does not meet it.",
+    "all_year_primary": "per_year_primary against control holds in all six years for the same candidate",
+    "cycle25_primary": "per_year_primary against control holds in both 2022 and 2023 for the same candidate",
+    "bootstrap": "Paired HARP-cluster bootstrap of the alert precision difference candidate minus control, 1000 draws, seed 24, 2.5 and 97.5 percent quantiles (scripts.audit_activity_history_relabelled.paired_precision_bootstrap). A missing interval counts as not above 0.",
+    "goal_against_control": "A candidate meets the goal against control by the all-year path (all_year_primary) or by the cycle-25 path (cycle25_primary with the bootstrap lower bound above 0 in both 2022 and 2023), as in config/activity-history-v2.json.",
+    "beats_refit": "In a year, bag3 beats refit_unchanged when per_year_primary holds with refit_unchanged in the place of control: alert precision higher, missed positive runs not above, window recall at most 0.02 lower. Each arm uses its own prior-year thresholds.",
+    "specific_goal": "bag3 meets the goal against control by a path and beats refit_unchanged in every year of that same path (all six years for the all-year path, 2022 and 2023 for the cycle-25 path).",
+    "secondary": "Reported, not judged: years in which alert precision is at least 0.50 per arm, against the control (3: 2014, 2015, 2017 per docs/activity-history-relabelled-20261112.md).",
+    "noise_band": "Reported, not judged (noise_band.csv): per year the alert precision of refit_unchanged and of each of the 3 members at its own prior-year thresholds, their minimum and maximum, the share of evaluation windows on which these four arms do not all agree on an alert, and the mean absolute deviation of the member probabilities from their mean. This is the refit-noise band that other weighting and feature protocols can be read against; it never decides the reading.",
+    "also_reported": [
+      "Per year, arm (control, refit_unchanged, bag3 and the three members) and tier (watch and alert): TP, FP, FN, TN, precision with delivered window recall, HARP-cluster intervals, positive runs, missed positive runs, accuracy and always-negative accuracy, fallback flag",
+      "Average precision, region AP and within-flaring-HARP AP (scripts.audit_cycle25.decomposition), descriptive",
+      "Alert FP origin: share from never-flaring HARPs and share within 72 hours of a positive window of the same HARP (scripts.audit_cycle25_relabelled.alert_false_positive_origin), descriptive",
+      "Alert FP direction shares of the classes early, lingering, between, flaring_harp_other and never_flaring_harp (scripts.audit_alert_cooldown.direction_classes, 72 hours), descriptive",
+      "Median and maximum alert delay in hours from the start of an alarmed positive run to its first alert window (scripts.audit_alarm_persistence.evaluate with k 1), descriptive",
+      "precision_at_control_recall: the arm's precision at the evaluation-year threshold that delivers the control's alert recall; an oracle-matched description that uses evaluation labels and is never deployable",
+      "Paired HARP-cluster bootstrap interval of the alert precision difference bag3 minus refit_unchanged, descriptive",
+      "Per year and member: the resample record of bagging.recorded"
+    ],
+    "result_meaning": "A met goal justifies only an owner decision on a separate adoption protocol. It never changes models, alerts, thresholds, the operating point, the dashboard or the adopted pipeline."
+  },
+  "reading": {
+    "B1_bagging_helps": "bag3 meets specific_goal: averaging HARP-bootstrap refits raises alert precision by the frozen rule, beyond a single refit of the unchanged recipes. Outcome label result:goal-met.",
+    "B2_refit_only": "Otherwise, bag3 or refit_unchanged meets goal_against_control: there is a gain over the stored pipeline that is not attributed to bagging (the single refit shares it, or bag3 does not beat it on the same path). Every candidate that meets the goal is named; none is selected. Outcome label result:partial.",
+    "B3_no_gain": "Otherwise: neither candidate raises alert precision by the frozen rule. Reported as is, with the noise band, secondary and descriptive measures. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one."
+  },
+  "acceptance_rule": {
+    "description": "Accept when bag3 meets specific_goal (reading B1_bagging_helps); reject otherwise (B2_refit_only or B3_no_gain).",
+    "metric_path": "decision.bag3_goal_met_and_beats_refit",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert and watch tier per year for control, refit_unchanged, bag3 and the three members: the measures listed under acceptance.also_reported.",
+    "The per-year acceptance flags against control for both candidates and against refit_unchanged for bag3, with the paired bootstrap intervals.",
+    "The noise band of acceptance.noise_band."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json and config/operating-point-v3.json. The report gives precision with delivered recall and missed positive runs per year and tier, marks alert fallback years, and keeps the frozen-label result of docs/hard-negative-years-20261029.md visible for comparison (copied, not recomputed; a different basis and tier, never pooled).",
+  "limits": "The control is the stored pipeline and is not refitted; refit_unchanged is the refit-noise arm, and a gain is attributed to bagging only against it. A single refit_unchanged is one draw of refit noise, so bag3 against refit_unchanged compares a mean of three resampled refits with one full-data refit, not with a distribution of refits; the three members and refit_unchanged give only a four-point noise band. Three members is a small bag fixed by the fit budget of about 50 constituent fits; a null result says nothing about larger bags, other seeds, stratified resampling or other aggregations. A HARP bootstrap leaves about 37 percent of training HARPs out of each member and repeats others, so each member sees fewer distinct HARPs than refit_unchanged, and in early years with few flaring training HARPs (60 in the 2014 fold) a member's positive share can move noticeably. Members are calibrated before averaging and the mean of calibrated probabilities is not recalibrated; thresholds are selected on the bag3 calibration probabilities. Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows and positive runs, never independent events, and intervals are HARP-clustered. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No evaluation label in any resample, fit, calibration or threshold",
+    "No resampling or weighting of calibration-role or evaluation-role rows: the bootstrap draws training-role HARPs only",
+    "No window-level draw: a drawn HARP keeps all its training windows and an undrawn HARP keeps none",
+    "No label, time or feature in the draw: the resample depends only on the training HARP numbers and the seed",
+    "No members, seeds or aggregation other than 3 members, seeds 1, 2, 3 and the mean",
+    "No candidate, member, year, measure or reading added or dropped after results",
+    "No hyperparameter, feature or recipe change, and no more than 48 constituent fits",
+    "No refit of the control and no change to its stored thresholds",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
