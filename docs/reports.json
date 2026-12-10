@@ -593,5 +593,12 @@
     "source_sha256": "5c7e8a37703d393c3a2892e8f56e4cc318d7c3232d76d7ff723c5794e3f6b22c",
     "en": "late-positive-weighting-20261207.md",
     "tr": "late-positive-weighting-20261207.tr.md"
+  },
+  {
+    "id": "refit-vote-20261210",
+    "source_language": "en",
+    "source_sha256": "465061ecfe5f448563ccf736e7f09b09d6fe3e622a10b9923088c92385b26c0d",
+    "en": "refit-vote-20261210.md",
+    "tr": "refit-vote-20261210.tr.md"
   }
 ]

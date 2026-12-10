@@ -14,3 +14,4 @@ or delete a line.
 | 2026-12-06 | alert-fp-activity-v1 | 8e0f952 | artifacts/alert_fp_activity_20261206_r1 | cd130ead794d | K3_timing_stands | docs/alert-fp-activity-20261206.md |
 | 2026-12-07 | late-positive-weighting-v1 | a6e1c64 | artifacts/late_positive_weighting_20261207_r1 | 76fddf5ec34d | L3_no_gain | docs/late-positive-weighting-20261207.md |
 | 2026-12-08 | goes-scale-harmonization-v1 | 6d3275c | artifacts/goes_scale_harmonization_20261208_r1 | none | failed in phase 0 before any label or fit: 4 XRA 1-8A rows from observatory SDO (2012-03-24, 2012-03-25, 2013-09-21, 2014-05-06) stop the strict parse and the frozen G8 to G15 cutover check; no reading, needs a new protocol version | none |
+| 2026-12-10 | refit-vote-v1 | 798368d | artifacts/refit_vote_20261210_r1 | 81ea7e091284 | V3_no_gain | docs/refit-vote-20261210.md |

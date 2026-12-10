@@ -187,3 +187,5 @@ their technical names. Numeric tables retain the source document's number notati
 | Benimsenen hatta alarm yanlış pozitiflerinin tahmin aralığındaki SGAS etkinliği / SGAS activity in the prediction interval of alert false positives on the adopted pipeline | [Türkçe](alert-fp-activity-20261206.tr.md) | [English](alert-fp-activity-20261206.md) |
 
 | Benimsenen hatta alarm katmanında geç pozitif eğitim ağırlıkları / Late positive training weights at the alert tier on the adopted pipeline | [Türkçe](late-positive-weighting-20261207.tr.md) | [English](late-positive-weighting-20261207.md) |
+
+| Benimsenen hatta alarm katmanında saklı yeniden eğitim kollarının çoğunluk oylaması / Majority vote of the stored refit arms at the alert tier on the adopted pipeline | [Türkçe](refit-vote-20261210.tr.md) | [English](refit-vote-20261210.md) |
