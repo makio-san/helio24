@@ -1,0 +1,138 @@
+{
+  "id": "missed-run-audit-v1",
+  "status": "frozen_before_any_audit_count",
+  "date": "2026-12-10",
+  "goal": "Zero-fit descriptive event-level audit on the stored predictions of the adopted pipeline: split every positive run of the control into missed and alarmed at the alert tier, describe each run by the issued SGAS class of its largest matched M/X event, by first event versus follow-up activity of its region, by its causal SRS disk position, and (alarmed runs) by the first-alert lead time to the SGAS peak, with the matching and merging rules fixed here, and let a frozen reading rule decide whether the missed runs point to a near-threshold, an onset or a limb route, or whether timing work stays the route.",
+  "why": "Idea issue #54. The project audited the alert false positives (config/alert-cooldown-v1.json, config/alert-fp-activity-v1.json, docs/alert-fp-activity-20261206.md, reading K3_timing_stands) but never the positive runs the control alert tier misses: docs/alert-cooldown-20261125.md lists 66/88, 27/57, 3/8, 3/6, 32/72 and 68/159 missed / positive runs of the control in 2014, 2015, 2016, 2017, 2022 (alert fallback year) and 2023. docs/missed-regions-audit-20261027.md recommends a separate event-level assessment of warning lead time with matching and merging rules fixed before evaluation, and found on the old basis that two 2023 misses were M1.0 and M1.4 events. Park, Leka, Kusano et al. 2020 (arXiv:2001.02808) evaluate the first flare of an active period separately because forecasts persist; Camporeale and Berger 2025 (arXiv:2508.01114) report weak detection of the first flare after quiet periods; Williams, Prior, MacTaggart and Bloomfield 2025 (arXiv:2512.14840) report projection-related errors near the limb. SGAS and SRS here only describe evaluation positives of the stored control and are never a model input.",
+  "evidence": {
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "sgas_directory": "data/activity_summaries_20261109_r1",
+    "sgas_manifest_sha256": "bc41aee04ac893da9278ed1b4fd3f97b90e90e28a956f93b0e1125a5dd1eb91d",
+    "srs_directory": "data/region_summaries_20261109_r1",
+    "srs_manifest_sha256": "36c9ba1c475e32cf171b199a4905225d5525fdda21d9ccbaff25610e1eac3c49",
+    "mapping_directory": "data/harp_noaa_mapping_20261109_r1",
+    "mapping_manifest_sha256": "01b8f7cd0489233a49d06af33d5768ee7d256d8ca02dc05618e2b0dd86a27bf8",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "positive_run_counts_source": "docs/alert-cooldown-20261125.md (control rows of the alert-tier table)",
+    "probability_column": "ensemble",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json; each must match its sha256 in artifact_hashes of the control report.json. models.joblib is never opened. Every SGAS, SRS and mapping file must match its sha256 in its manifest.",
+    "other_inputs": "None. No SWAN-SF V2 event row, no HEK file, no XRA event list, no download."
+  },
+  "sgas_issue_dates_before": "2024-01-01",
+  "sources": {
+    "sgas": "Issued NOAA SGAS products (section A, Energetic Events). Only manifest records whose date and issued_utc lie before 2024-01-01 are opened; any other record is skipped unopened and counted. Both the SGAS and the mapping manifest must end on or before 2023-12-31; the SRS and mapping manifests are refused before any file is opened when they list a record at or after 2024-01-01 (scripts.audit_srs_evolution.refuse_reserved_sources). The issue time comes from scripts.audit_activity_history.parse_sgas. A product covers the UT day before its issue date.",
+    "srs": "Issued NOAA SRS products, section I, parsed by scripts.audit_region_context_sources.load_srs and helio24.orbital_disk.srs_positions, exactly as in config/orbital-disk-v1.json. Counted label-free in config/orbital-disk-v1.json: 4987 products with an issue time and 17283 section I rows; the runner recounts them and stops when one differs.",
+    "mapping": "JSOC hmi.sharp_cea_720s daily NOAA_ARS, read with scripts.audit_region_context_sources.load_mapping.",
+    "srs_counts": {"products": 4987, "rows": 17283}
+  },
+  "population": {
+    "definition": "The evaluation windows of the control artifact, one per HARP and hour, as stored. Rows and positive windows per year are those of config/alert-fp-activity-v1.json; positive runs and alarmed positive runs of the control are those of docs/alert-cooldown-20261125.md. The runner stops when any of them differs.",
+    "windows": {"2014": 78351, "2015": 70554, "2016": 43142, "2017": 19843, "2022": 65593, "2023": 96991},
+    "positive_windows": {"2014": 2436, "2015": 1461, "2016": 214, "2017": 265, "2022": 2190, "2023": 4091},
+    "positive_runs": {"2014": 88, "2015": 57, "2016": 8, "2017": 6, "2022": 72, "2023": 159},
+    "alarmed_positive_runs": {"2014": 22, "2015": 30, "2016": 5, "2017": 3, "2022": 40, "2023": 91},
+    "labels": "The target of every evaluation window is read from the shards of the relabelled table (each shard checked against the table report) and must equal the target stored with the control predictions. No window outside the evaluation year is read."
+  },
+  "control": {"id": "control", "definition": "The stored adopted pipeline at its stored alert thresholds. The stored alert_alarm must equal ensemble >= the stored alert threshold of the year. No refit, no new threshold, no candidate."},
+  "runs": {
+    "positive_run": "A maximal sequence of evaluation windows of one HARP with target 1 whose consecutive forecast times differ by exactly one hour (the definition of scripts.audit_alarm_persistence.positive_run_stats, which the runner reproduces and checks). run_start is its first forecast time, run_last its last.",
+    "run_interval": "[run_start, run_last + 24 h): the union of the 24-hour prediction intervals of its windows. The runner stops on any prediction interval that is not 24 hours.",
+    "status": "alarmed when at least one window of the run has the stored alert_alarm on, otherwise missed.",
+    "windows": "Each run also carries its number of positive windows and of alarmed positive windows; tables report runs and windows."
+  },
+  "matching": {
+    "sgas_event": "A section A row with a valid four-digit Begin clock and an X-ray class of M or X (log10 peak flux at least -5, scripts.audit_activity_history.log_flux). Rows without a valid Begin clock are skipped and counted, as in scripts.audit_history_latency_ceiling.parse_event_times.",
+    "peak_time": "On the UT day before the issue date: the Max clock; when Max is not a four-digit clock, End, else Begin. A time earlier than Begin moves to the next UT day. The column used (max, end, begin) is recorded per event as peak_source and counted.",
+    "merging": "SGAS rows with the same NOAA number (or both without one), the same peak time and the same class are one event, from whichever products they come. The number of merged duplicate rows is reported. Events are never merged otherwise.",
+    "attribution": "An event with a NOAA number (four-digit numbers below 5000 raised by 10000) is attributed to every HARP whose NOAA_ARS lists that number on the UT date of its peak (the lookup of config/relabel-v1.json). Outcomes per event: single (one HARP), multiple (two or more HARPs; attributed to each), unmapped (no HARP), no_region (no NOAA number). Only single and multiple events can match a run; all four are counted.",
+    "tolerance_minutes": 5,
+    "match": "An attributed event of the run's HARP matches the run when its peak lies in [run_start - 5 min, run_last + 24 h + 5 min). The 5-minute tolerance is the peak-time tolerance of the SGAS match of config/relabel-v1.json. edge_match is recorded when every matched event lies outside the untolerated run interval.",
+    "run_event": "The largest matched event by class (log10 peak flux; ties: earliest peak) gives the run's class. The earliest matched peak is the run's first peak, used for lead times. The number of matched events is recorded.",
+    "unmatched": "A run with no matched event has class unmatched with one reason, checked in order: no_region (the HARP has no NOAA number on any UT date the run interval overlaps), no_sgas (a UT day the run interval overlaps has no SGAS product read), no_event (otherwise). Unmatched runs are never re-attached through SWAN-SF V2 event rows or any other source."
+  },
+  "factors": {
+    "class": {
+      "bins": ["M1.0_M1.9", "M2.0_M4.9", "M5.0_plus"],
+      "excluded_bin": "unmatched",
+      "definition": "Issued SGAS class of the run event: M1.0_M1.9 below log_flux('M', '2.0'), M2.0_M4.9 below log_flux('M', '5.0'), M5.0_plus otherwise (X classes included).",
+      "focus_bin": "M1.0_M1.9",
+      "scale": "Classes are read exactly as issued and never rescaled. In 2014 to 2017 SWPC issued classes on the scaled GOES 8 to 15 XRS-B scale (true flux about issued / 0.7), in 2022 and 2023 on the GOES-16 true-flux scale (cutover 2019-12-09 as fixed in config/goes-scale-harmonization-v1.json). Every table carries class_scale (scaled_goes15 or true_goes16) per year, bins are compared only within a year, and the reading uses only 2022 and 2023, which share the true-flux scale. SGAS rows name no observatory, so rows derived from other instruments (the SDO XRA rows of issue #50) cannot be told apart and are read as issued."
+    },
+    "onset": {
+      "bins": ["first_event", "follow_up"],
+      "excluded_bin": "unknown",
+      "lookback_hours": 72,
+      "definition": "follow_up when an attributed SGAS M/X event of the run's HARP (attribution by NOAA_ARS on its peak date, as above) has its peak in [run_start - 72 h, run_start - 5 min); first_event otherwise. unknown, checked first, when the HARP has no NOAA number on any UT date the run interval overlaps, or a UT day overlapped by [run_start - 72 h, run_start) has no SGAS product read. Retrospective: SGAS events are used up to run_start without any issue-time delay, which is acceptable only because the audit is descriptive. hours_since_previous_mx is recorded per run.",
+      "focus_bin": "first_event"
+    },
+    "disk": {
+      "bins": ["cmd_0_30", "cmd_30_60", "cmd_over_60"],
+      "excluded_bin": "no_srs_location",
+      "definition": "helio24.orbital_disk.disk_position_features at the run's first window (harp, run_start), exactly as config/orbital-disk-v1.json fixes it: the latest SRS issued at or before run_start - 30 min, its section I rows whose NOAA number is in the HARP's NOAA_ARS on the UT date of run_start, the largest area row (ties: lowest NOAA number), central meridian distance rotated to run_start at 13.2 degrees per day and clipped to 90 degrees; bins of the absolute value with upper bounds included (helio24.orbital_disk.disk_band). The east or west side is recorded and reported, never read.",
+      "focus_bin": "cmd_over_60"
+    }
+  },
+  "lead_time": {
+    "first_alert_time": "Forecast time of the earliest window of an alarmed run with the stored alert_alarm on.",
+    "lead_hours": "First peak minus first_alert_time, in hours. Negative when the run is first alarmed after its first matched peak (the window is still positive because of a later event).",
+    "lead_from_episode_hours": "First peak minus the start of the alert episode that contains the first alarmed window of the run: the earliest window of the uninterrupted sequence of consecutive-hour alarmed windows of the same HARP that ends in it, which may begin before run_start. Computed from the stored alert state only.",
+    "delay_hours": "first_alert_time minus run_start, as the delay of docs/alert-cooldown-20261125.md.",
+    "population": "lead_hours and lead_from_episode_hours over alarmed runs with a matched event; delay_hours over all alarmed runs.",
+    "quantiles": [0, 0.10, 0.25, 0.50, 0.75, 0.90, 1],
+    "bins": ["below_0", "0_to_6", "6_to_12", "12_to_24", "24_and_above"],
+    "bin_definition": "Half-open: below 0, [0, 6), [6, 12), [12, 24), at least 24 hours.",
+    "groups": "all, every class bin and both onset bins.",
+    "reading_role": "Descriptive only; lead times enter no reading rule."
+  },
+  "bootstrap": {"draws": 1000, "seed": 24, "cluster": "harp", "quantiles": [0.025, 0.975]},
+  "bootstrap_definition": "Per year and factor: HARP-cluster bootstrap of the share of the focus bin among classified missed runs minus its share among classified alarmed runs (scripts.audit_alert_fp_activity.share_bootstrap, missed in the first and alarmed in the second population). HARPs with a classified run of either status are resampled with replacement; a draw without a classified run of either status is dropped and draws_used is reported. A missing interval counts as not above 0.",
+  "reading_parameters": {"minimum_classified_runs_per_status": 10, "cycle25_years": [2022, 2023], "focus_bins": {"class": "M1.0_M1.9", "onset": "first_event", "disk": "cmd_over_60"}},
+  "year_condition": "A factor meets its condition in a year when there are at least 10 classified missed runs and at least 10 classified alarmed runs, the focus-bin share among classified missed runs is above its share among classified alarmed runs, and the lower bound of the bootstrap interval of that difference is above 0. A year below either minimum is reported as not assessable and does not meet the condition. The minimum of 10 is fixed here before any count.",
+  "reading": {
+    "E1_near_threshold": "The class condition holds in both 2022 and 2023: the missed runs are concentrated in near-threshold M1.0 to M1.9 flares. Follow-up it justifies: a class-aware measure for the owner (missed runs and recall reported by class bin) and, if the owner wants, a protocol on the scale-sensitive M1 boundary. Outcome label result:goal-met.",
+    "E2_onset": "Otherwise, the onset condition holds in both 2022 and 2023: the missed runs are concentrated in first events after at least 72 quiet hours. Follow-up: an onset-focused protocol (for example a separate first-event evaluation or quiet-region inputs). Outcome label result:goal-met.",
+    "E3_limb": "Otherwise, the disk condition holds in both 2022 and 2023: the missed runs are concentrated beyond 60 degrees from the central meridian. Follow-up: a limb-aware protocol (projection-aware inputs or a separate limb evaluation). Outcome label result:goal-met.",
+    "E4_partial": "Otherwise, at least one of the three conditions holds in exactly one of 2022 and 2023. Follow-up: none from this audit alone; the factor is named in the report. Outcome label result:partial.",
+    "E5_timing_stands": "Otherwise: the missed runs are not concentrated in near-threshold, first-event or limb runs as far as SGAS and SRS show, and timing work stays the route. Follow-up: none. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one. Every factor that holds in both cycle-25 years is listed in report.json, also when an earlier rule decides the reading. The 2014 to 2017 conditions are reported and never read."
+  },
+  "acceptance_rule": {
+    "description": "Accept when at least one factor meets its condition in both cycle-25 years (readings E1_near_threshold, E2_onset or E3_limb); reject otherwise (E4_partial or E5_timing_stands).",
+    "metric_path": "decision.factors_met_in_both_cycle25_years",
+    "op": ">=",
+    "value": 1
+  },
+  "order_of_operations": "Phase 1 reads only harp, forecast_time, prediction_end, ensemble and alert_alarm of the stored predictions, the SGAS, SRS and mapping sources; it writes the merged and attributed SGAS M/X events (events.parquet, event_harps.parquet), and for every evaluation window the stored alert state, the start of its alert episode and its SRS disk position (windows_<year>.parquet), with their hashes and the list of SGAS-covered UT days in selections.json. Phase 2 reads the labels, checks the phase 1 files against their hashes and only then forms the positive runs, matches them and counts.",
+  "budget": {"model_fits": 0, "constituent_fits": 0, "candidate_rules": 0, "new_thresholds": 0, "hyperparameter_search": 0, "downloads": 0, "rules_after_results": 0},
+  "years": [2014, 2015, 2016, 2017, 2022, 2023],
+  "alert_fallback_years": [2022],
+  "years_note": "The years evaluated by the adopted pipeline. 2022 is an alert fallback year: its stored alert threshold comes from the fallback rule of config/walk-forward-v2.json and is marked as such in every table. The runner stops when the stored fallback flags differ from this list.",
+  "measures": [
+    "Per year, factor, bin and status (missed, alarmed): runs, positive windows, alarmed positive windows, HARPs, share of the status and share of the classified runs of the status; unmatched runs by reason (bins.csv).",
+    "Per year and factor: classified missed and alarmed runs, both focus-bin shares, their difference, its HARP-cluster interval with draws_used, assessable and condition met (differences.csv).",
+    "Per year, measure (lead_hours, lead_from_episode_hours, delay_hours) and group: runs, quantiles and fixed-bin counts (lead_times.csv).",
+    "Per year: one row per positive run with every attribute above (runs_<year>.parquet).",
+    "SGAS products read, records skipped or unavailable, M/X rows, merged duplicates, events by attribution outcome and peak_source, edge matches, runs with several matched events; conditions per year and factor, decision and reading (report.json)."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json. Precision with delivered recall and missed positive runs per year of the control are those of docs/alert-cooldown-20261125.md and are not recomputed beyond the run counts checked above; this audit adds no candidate. Frozen-label results of the adopted reports stay visible in the report for comparison.",
+  "limits": "Descriptive audit: it decides only which route the next protocol takes and changes no model, label, threshold or default. Positive runs, not flares: one run can hold several events and one event can touch two runs or two HARPs; runs and windows are counted, never independent events, and intervals are HARP-clustered. The relabelled labels come from SWAN-SF V2 GOES events and the SGAS and NOAA_ARS recovery of config/relabel-v1.json, so a run can be positive through an event that SGAS lists with another region or not at all; such runs stay unmatched and their share is reported. SGAS peak times are whole minutes from the issued product and can differ from the GOES peak behind the label; the 5-minute tolerance and edge_match cover only small differences. Classes are issued classes on two XRS scales (see factors.class.scale); near M1.0 the class bins are scale-sensitive, which is why only 2022 and 2023 are read. first_event uses SGAS events up to run_start without issue delay and NOAA_ARS, a definitive association fixed after the fact: it is retrospective and not available at forecast time. The disk position is the causal SRS position at run_start, not at the flare peak. Thirteen days have no SGAS file and one product has no issue time (data/activity_summaries_20261109_r1/manifest.json); runs touching such days can be unmatched or unknown. 2016 and 2017 have very few positive runs. Already inspected years: adaptive development evidence, not an independent test. This audit must not feed any later selection on the same years without a new protocol.",
+  "prohibitions": [
+    "No model fit, refit or calibration",
+    "No threshold selection or retuning: only the stored alert state",
+    "No SGAS or SRS value as a model input, threshold input or training label",
+    "No factor, bin, focus bin, minimum, tolerance, year or reading added, dropped or changed after any count",
+    "No unmatched run re-attached through SWAN-SF V2 event rows or another source",
+    "No SGAS or SRS product with an issue date at or after 2024-01-01 opened",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
