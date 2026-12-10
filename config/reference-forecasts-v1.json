@@ -1,0 +1,129 @@
+{
+  "id": "reference-forecasts-v1",
+  "status": "frozen_before_any_reference_result",
+  "date": "2026-12-10",
+  "goal": "Verify, on exactly the stored evaluation windows of the adopted development basis (relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json), whether the stored control alert tier beats two zero-fit operational reference forecasts, a same-region NOAA SGAS persistence forecast and a McIntosh-class Poisson climatology from the issued NOAA SRS with rates from earlier years only, in alert precision at no more missed positive runs per year, and whether the 2022 and 2023 drop of the control is shared by the references.",
+  "why": "Idea issue #53. The project judges every candidate only against the adopted control, so it cannot say whether the weak 2022 and 2023 alert precision is a property of the model or of the period. Camporeale and Berger 2025 (arXiv:2508.01114) found that the SWPC flare forecast does not outperform zero-cost persistence and climatology baselines; Bloomfield et al. 2012 (ApJL 747 L41) verified McIntosh-class Poisson rates from earlier cycles on a later cycle; Park et al. 2020 (ApJ, arXiv:2001.02808) found persistence and prior flare history useful for M-class and larger flares. docs/region-context-sources-20261109.md documents the issued SRS (McIntosh class, issue time 00:30 UTC in 99.4 percent of files) and the issued SGAS with an issue time in the product; docs/history-latency-ceiling-20261112.md, docs/activity-history-relabelled-20261112.md and docs/region-context-results-20261109.md used SGAS and SRS content only as added model features. No config, report or issue so far scored a reference forecast on its own.",
+  "evidence": {
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "sgas_directory": "data/activity_summaries_20261109_r1",
+    "sgas_manifest_sha256": "bc41aee04ac893da9278ed1b4fd3f97b90e90e28a956f93b0e1125a5dd1eb91d",
+    "srs_directory": "data/region_summaries_20261109_r1",
+    "srs_manifest_sha256": "36c9ba1c475e32cf171b199a4905225d5525fdda21d9ccbaff25610e1eac3c49",
+    "mapping_directory": "data/harp_noaa_mapping_20261109_r1",
+    "mapping_manifest_sha256": "01b8f7cd0489233a49d06af33d5768ee7d256d8ca02dc05618e2b0dd86a27bf8",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "sources_protocol": "config/region-context-sources-v1.json",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json; each must match its sha256 in artifact_hashes of the control report.json. models.joblib is never opened.",
+    "products": "SGAS and SRS files are read only through their manifests, each file checked against its manifest sha256. A manifest record whose product date or issue time is 2024-01-01 or later is skipped before its file is opened (scripts.audit_alert_fp_activity.load_sgas_before_reserved and scripts.audit_reference_forecasts.load_srs_before_reserved).",
+    "labels": "Evaluation labels come from the relabelled table and must equal the target stored beside the control probabilities for every evaluation window, or the run stops. Labels of years before the evaluation year enter only the McIntosh alert threshold (calibration year) and the unmapped rate."
+  },
+  "references": {
+    "safety_minutes": 30,
+    "max_age_hours": 27.5,
+    "mx_logflux": -5.0,
+    "rate_first_day": "2010-05-01",
+    "last_listing_day": "12-30",
+    "persistence_threshold": 0.5,
+    "issue_time_rule": "A window with forecast time t uses the latest product (SGAS or SRS) whose :Issued: time is at or before t minus 30 minutes, the causality margin of config/region-context-sources-v1.json, and only when that product was issued at most 27.5 hours before t (the freshness rule of scripts.audit_activity_history.attach_history). Otherwise the window has no issued reference; a missing day or a product without an issue time is never filled by an older product (helio24.reference_forecasts.latest_product).",
+    "region_rule": "NOAA regions are mapped to a HARP through JSOC NOAA_ARS on the UTC date of the forecast time (scripts.audit_region_context_sources.load_mapping), as in every earlier SGAS and SRS protocol.",
+    "class_rule": "An SGAS event is M or X when its X-ray class string parses to log10 flux at or above -5.0 (M1.0), with the same parser (scripts.audit_activity_history.log_flux) in every year. SGAS classes are the SWPC operational classes as issued; they are not rescaled across the GOES-16 XRS cutover (see limits).",
+    "persistence_sgas": "Binary, no threshold: alert (probability 1) when the issued SGAS used for the window lists at least one M or X event whose region is mapped to the HARP; otherwise probability 0. A window without an issued SGAS does not alert (helio24.reference_forecasts.persistence).",
+    "mcintosh_poisson": "P = 1 - exp(-rate). The rate is the sum, over the section I rows of the issued SRS used whose region is mapped to the HARP, of the 24-hour M/X rate of the row's McIntosh class. A window with an issued SRS and no matched row gets the unmapped rate. A window without an issued SRS has no probability and does not alert (helio24.reference_forecasts.mcintosh_probability).",
+    "class_rates": "For evaluation year Y: each section I row of every SRS issued from 2010-05-01 to 30 December of Y-1 is one listing of its McIntosh class; its events are the distinct SGAS M/X rows of the same region whose report day (the UTC day before the SGAS issue date) equals the SRS issue date, from SGAS issued before 1 January of Y. A listing whose day has no SGAS is dropped, never counted as quiet. Rate of a class = events / listings. A class without a listing in the rate period gets the pooled rate of all listings (helio24.reference_forecasts.rate_table). Classes outside the modified Zurich, penumbra and compactness letters stop the run.",
+    "unmapped_rate": "For evaluation year Y: q is the positive share of the relabelled-table windows whose prediction_end is at or before 1 January of Y and that have an issued SRS without a matched row; the unmapped rate is -ln(1 - q), so that P = q (helio24.reference_forecasts.unmapped_rate).",
+    "mcintosh_alert_threshold": "Per year, the unchanged alert rule of config/operating-point-v3.json (helio24.two_tier.precision_threshold, precision target 0.50, recall floor 0.10, best-precision fallback with flag) applied to the McIntosh probabilities of the calibration-year windows of the control's fold (helio24.walk_forward.annual_fold) with the year's rate table; windows without a probability count as not alerted. The threshold must be above 0, or the run stops. It is written and hashed before any evaluation label is read."
+  },
+  "control": {
+    "id": "control",
+    "definition": "Stored ensemble probabilities and stored per-year alert thresholds of artifacts/walk_forward_v2_20261112_r1. No refit, no new threshold; the stored files are checked by sha256 only."
+  },
+  "candidates": [
+    {
+      "id": "persistence_sgas",
+      "definition": "references.persistence_sgas. Zero fits, no threshold."
+    },
+    {
+      "id": "mcintosh_poisson",
+      "definition": "references.mcintosh_poisson with the rates of references.class_rates and references.unmapped_rate and the alert threshold of references.mcintosh_alert_threshold. Zero fits."
+    }
+  ],
+  "population": "Exactly the stored control evaluation windows of each year: the evaluation keys of the control's fold must equal the keys of <control>/<year>/predictions.parquet, and the fold audit must equal the stored audit of the control report. The stored population excludes windows by label status (excluded_unassigned_major_event, excluded_ambiguous_harp), so the references are scored on the control's population, not on all HARP windows.",
+  "order_of_operations": "Phase 0: input hashes, the stored control files, the SGAS and SRS products before 2024 and the NOAA_ARS mapping; no window label is read. Phase 1: for each year every label at or after the evaluation year is hidden before the fold is built; the rate table, the unmapped rate, the McIntosh probabilities of the calibration and evaluation windows, the McIntosh alert threshold and the persistence alerts are computed; thresholds.json, rates.csv, rate_summary.csv, coverage.csv and references_<year>.parquet (evaluation keys and reference forecasts, no label) are written and the sha256 of every phase 1 file is recorded in phase1.json. Phase 2: only then are evaluation labels read. After phase 2 the phase 1 files must still have the recorded hashes, or the run fails.",
+  "budget": {
+    "model_fits": 0,
+    "references": 2,
+    "years": 6,
+    "rate_tables": 6,
+    "new_thresholds": "1 alert threshold of mcintosh_poisson per year, each selected once on the prior year; persistence_sgas has none",
+    "downloads": 0,
+    "hyperparameter_search": 0,
+    "candidates_after_results": 0
+  },
+  "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2022,
+    2023
+  ],
+  "alert_fallback_years": [
+    2022
+  ],
+  "years_note": "The years evaluated by the adopted pipeline. 2022 is an alert fallback year of the control. The runner stops when the stored fallback flags differ from this list. Fallback flags of the mcintosh_poisson thresholds are reported per year and marked in the report. 2014 to 2017 are cycle 24, 2022 and 2023 cycle 25.",
+  "acceptance": {
+    "tier": "alert",
+    "control_beats_reference": "In a year, the control beats a reference when its alert precision is higher (a reference without alert windows has no precision and is beaten on precision) and its missed positive runs are not more than the reference's (helio24.reference_forecasts.beats).",
+    "reference_beats_control": "In a year, a reference beats the control when its alert precision is higher (the reference needs at least one alert window) and its missed positive runs are not more than the control's. The same function with the roles swapped; in a year neither may beat the other.",
+    "reference_drops": "A reference drops in cycle 25 when its alert precision in each of 2022 and 2023 is below its lowest alert precision in 2014 to 2017 (no precision counts as below; no cycle-24 precision means no drop) (helio24.reference_forecasts.drops). The same rule is reported for the control, descriptive.",
+    "bootstrap": "Paired HARP-cluster bootstrap of the alert precision difference reference minus control, 1000 draws, seed 24, 2.5 and 97.5 percent quantiles (scripts.audit_activity_history_relabelled.paired_precision_bootstrap). Reported, not judged.",
+    "also_reported": [
+      "Per year and arm at the alert tier: threshold and fallback flag, TP, FP, FN, TN, alert windows, precision with delivered window recall and HARP-cluster intervals, positive runs, missed positive runs, accuracy and always-negative accuracy (scripts.audit_two_tier.point)",
+      "Per year and arm: windows with an issued forecast and their share",
+      "Descriptive only, not judged: average precision and Brier skill against the calibration-year base rate of each arm, on the windows with an issued forecast",
+      "Per year: the rate table (listings, events and rate per McIntosh class), the pooled rate, listings dropped for a missing SGAS day, the unmapped share and rate, and rows of classes absent from the rate table",
+      "Per year and role: shares of windows with an issued SRS, with a matched SRS region and with an issued SGAS",
+      "Sources: SGAS and SRS products read, products without an issue time or not available, M/X event rows"
+    ],
+    "result_meaning": "A verification audit, not a model change. No reading adopts a reference, a threshold, an operating point or a dashboard default."
+  },
+  "reading": {
+    "R1_control_beats_references": "The control beats both references in all six years. Outcome label result:goal-met.",
+    "R3_reference_beats_control_cycle25": "Otherwise, a reference beats the control in 2022 or 2023. Outcome label result:no-gain; the execution PR opens an agents:needs-human issue that asks the owner whether a reference-gated protocol is worth freezing.",
+    "R2_shared_cycle25_weakness": "Otherwise, the control beats both references in every year 2014 to 2017 and both references drop in cycle 25: the cycle-25 weakness is shared by the references. Outcome label result:partial.",
+    "R4_mixed": "Otherwise. Reported as is, with every flag per year and reference. Outcome label result:partial.",
+    "exclusive": "The rules are applied in the order R1, R3, R2, R4; the first that holds is the reading, so every result falls in exactly one (scripts.audit_reference_forecasts.decide)."
+  },
+  "acceptance_rule": {
+    "description": "Accept when the control beats both references in all six years (reading R1_control_beats_references); reject otherwise.",
+    "metric_path": "decision.control_beats_both_references_all_years",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert tier per year for control, persistence_sgas and mcintosh_poisson: the measures listed under acceptance.also_reported.",
+    "The per-year flags control_beats and beats_control per reference, the drop flags, the paired bootstrap intervals and the reading."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json and config/operating-point-v3.json. The report gives precision with delivered recall and missed positive runs per year and arm at the alert tier, marks alert fallback years, and keeps the frozen-label result of docs/hard-negative-years-20261029.md visible for comparison (copied, not recomputed; a different basis and tier, never pooled).",
+  "limits": "The references are scored on the control's stored population, which excludes windows by label status. The relabelled M/X labels were recovered from the same SGAS rows that persistence_sgas reads; the reference uses only rows of products issued at least 30 minutes before the forecast time, so it sees past events of the same region at their real issue latency, never the event it forecasts. NOAA_ARS is a definitive-series association fixed after the fact, a known optimism of both references and of the relabelled labels. SGAS classes are SWPC operational classes as issued: scaled before the GOES-16 XRS cutover of 2019-12-09 and true after it, so the 2022 and 2023 rate tables mix both scales; SGAS rows carry no observatory, so the SDO XRA question of issue #50 cannot be checked here. The McIntosh threshold is selected on calibration-year probabilities whose rates include that calibration year, as the control's calibration and threshold are fitted on the same year. The class rate follows the SRS issue day, not the exact 24 hours after each forecast time. Regions listed only in section IA of the SRS (plages without spots) count as unmatched. Windows without an issued product do not alert and are counted per year and arm. Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows and positive runs, never independent events, and intervals are HARP-clustered. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No model fit, refit, calibration fit or models.joblib",
+    "No evaluation label in any rate, threshold or reference forecast",
+    "No product issued less than 30 minutes before the forecast time or more than 27.5 hours before it",
+    "No SRS listing or SGAS event of the evaluation year or later in a rate table",
+    "No reference, rate rule, threshold rule, year, measure or reading added or dropped after results",
+    "No refit of the control and no change to its stored thresholds",
+    "No download and no V2 event attachment",
+    "No overwrite of an existing output directory",
+    "No model promotion, reference adoption, label set, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023, no product dated or issued on or after 2024-01-01 opened, and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
