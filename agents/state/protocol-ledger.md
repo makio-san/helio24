@@ -16,3 +16,4 @@ or delete a line.
 | 2026-12-08 | goes-scale-harmonization-v1 | 6d3275c | artifacts/goes_scale_harmonization_20261208_r1 | none | failed in phase 0 before any label or fit: 4 XRA 1-8A rows from observatory SDO (2012-03-24, 2012-03-25, 2013-09-21, 2014-05-06) stop the strict parse and the frozen G8 to G15 cutover check; no reading, needs a new protocol version | none |
 | 2026-12-10 | refit-vote-v1 | 798368d | artifacts/refit_vote_20261210_r1 | 81ea7e091284 | V3_no_gain | docs/refit-vote-20261210.md |
 | 2026-12-11 | prior-fold-trend-stack-v1 | 31b3c18 | artifacts/prior_fold_trend_stack_20261211_r1 | 9cd152e4af64 | T3_no_gain | docs/prior-fold-trend-stack-20261211.md |
+| 2026-12-11 | reference-forecasts-v1 | 2157316 | artifacts/reference_forecasts_20261211_r1 | 0d7e27e366fd | R4_mixed | docs/reference-forecasts-20261211.md |
