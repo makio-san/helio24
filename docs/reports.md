@@ -189,3 +189,5 @@ their technical names. Numeric tables retain the source document's number notati
 | Benimsenen hatta alarm katmanında geç pozitif eğitim ağırlıkları / Late positive training weights at the alert tier on the adopted pipeline | [Türkçe](late-positive-weighting-20261207.tr.md) | [English](late-positive-weighting-20261207.md) |
 
 | Benimsenen hatta alarm katmanında saklı yeniden eğitim kollarının çoğunluk oylaması / Majority vote of the stored refit arms at the alert tier on the adopted pipeline | [Türkçe](refit-vote-20261210.tr.md) | [English](refit-vote-20261210.md) |
+
+| Benimsenen hatta alarm katmanında bileşen logitlerinin ve nedensel skor eğiliminin önceki kat lojistik yığını / Prior-fold logistic stack of the constituent logits and the causal score trend at the alert tier on the adopted pipeline | [Türkçe](prior-fold-trend-stack-20261211.tr.md) | [English](prior-fold-trend-stack-20261211.md) |
