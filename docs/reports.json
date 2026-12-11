@@ -607,5 +607,12 @@
     "source_sha256": "4f0a578c31d34f7d3dd0aa6e620a3223061cfe91d84f9a0266fe872d5e6b773e",
     "en": "prior-fold-trend-stack-20261211.md",
     "tr": "prior-fold-trend-stack-20261211.tr.md"
+  },
+  {
+    "id": "reference-forecasts-20261211",
+    "source_language": "en",
+    "source_sha256": "bb15ceec5b634a92802514d4de72bcd5158f7315e7f7cfc1b65bd0b564aee89a",
+    "en": "reference-forecasts-20261211.md",
+    "tr": "reference-forecasts-20261211.tr.md"
   }
 ]
