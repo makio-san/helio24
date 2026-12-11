@@ -600,5 +600,12 @@
     "source_sha256": "465061ecfe5f448563ccf736e7f09b09d6fe3e622a10b9923088c92385b26c0d",
     "en": "refit-vote-20261210.md",
     "tr": "refit-vote-20261210.tr.md"
+  },
+  {
+    "id": "prior-fold-trend-stack-20261211",
+    "source_language": "en",
+    "source_sha256": "4f0a578c31d34f7d3dd0aa6e620a3223061cfe91d84f9a0266fe872d5e6b773e",
+    "en": "prior-fold-trend-stack-20261211.md",
+    "tr": "prior-fold-trend-stack-20261211.tr.md"
   }
 ]
