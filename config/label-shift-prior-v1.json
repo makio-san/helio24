@@ -1,0 +1,114 @@
+{
+  "id": "label-shift-prior-v1",
+  "status": "frozen_before_any_prior_shift_result",
+  "date": "2026-12-12",
+  "goal": "Test, on exactly the stored evaluation windows of the adopted development basis (relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json), whether a causal, label-free correction of the stored ensemble probabilities for the evaluation-year class prior, re-estimated every week from the unlabelled stored scores already issued (Saerens EM prior re-estimation), applied before the unchanged stored prior-year alert threshold, raises 24-hour alert precision in 2022 and 2023 without raising missed positive runs, with zero model fits and no new threshold.",
+  "why": "Idea issue #60. The alert threshold is selected once on the prior calendar year and held for twelve months while the share of flaring windows moves with the solar cycle. docs/threshold-selection-v2-results-20261108.md found that no prior-year recall rule passes in all six positive years, so a prior-year threshold is an unreliable guide in this record. docs/reference-forecasts-20261211.md (reading R4_mixed) found that no zero-fit reference beats the control in 2022 or 2023 and that the cycle-25 drop is not shared by the references by the frozen rule, which leaves open how the stored score maps to an alert in a year whose base rate differs from the calibration year. docs/prior-fold-trend-stack-20261211.md (reading T3_no_gain) showed that a shift between the calibration basis and the evaluated year moves the alert tier strongly. Issue #31 and protocol PR #37 estimate the evaluation-year prior from matured evaluation labels, which the research policy rejects; this protocol reads no evaluation label in any estimate. Saerens, Latinne and Decaestecker 2002 (Neural Computation 14, 21-41) give the EM prior re-estimation for a fixed calibrated classifier; Alexandari, Kundaje and Shrikumar 2020 (ICML, arXiv:1901.06852) found it hard to beat for label shift adaptation; Lipton, Wang and Smola 2018 (ICML, arXiv:1802.03916) estimate target label shift from black-box outputs on unlabelled data; Goodwin, Sadykov and Martens 2024 (arXiv:2402.05288) report a strong solar-cycle influence on simulated real-time flare forecasts.",
+  "evidence": {
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "motivating_reports": [
+      "docs/threshold-selection-v2-results-20261108.md",
+      "docs/reference-forecasts-20261211.md",
+      "docs/prior-fold-trend-stack-20261211.md"
+    ],
+    "probability_column": "ensemble",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json; each must match its sha256 in artifact_hashes of the control report.json. models.joblib is never opened. In phase 1 only the columns harp, forecast_time and ensemble of predictions.parquet are read.",
+    "base_rate": "Per year, the positive window rate of the calibration windows of the control's fold (helio24.walk_forward.annual_fold on the relabelled table with every label at or after the evaluation year hidden). Its rows and positives must equal the calibration entry of the stored fold audit of the control report, or the run stops. These are the labels the stored probabilities were calibrated on; no evaluation-year label enters it.",
+    "other_inputs": "None. No SGAS, SRS, HEK or SWAN-SF V2 event row, no B or C class event data, no relabel, no download."
+  },
+  "correction": {
+    "update_schedule": "Every Monday 00:00 UTC of the evaluation year (pandas frequency W-MON), helio24.label_shift.update_times.",
+    "span_days": 90,
+    "step_days": 7,
+    "warm_up_days": 30,
+    "em_tolerance": 1e-10,
+    "em_max_iterations": 1000,
+    "rate_floor": 1e-6,
+    "trailing_scores": "At update u, the stored ensemble probabilities of the stored evaluation windows of the same year whose forecast time lies in [u - 90 days, u). Only scores issued before u are used; no score of the calibration year or of any other year and no label (helio24.label_shift.weekly_estimates).",
+    "warm_up": "An update is active only when the earliest stored evaluation window of the year has a forecast time at or before u - 30 days and the trailing span holds at least one window. Before the first active update, and under an inactive update, the stored probabilities are used unchanged.",
+    "adjustment": "p' = (r / b) p / ((r / b) p + ((1 - r) / (1 - b)) (1 - p)), with b the calibration-year base rate and r the estimated rate (Saerens et al. 2002, eq. 2.4; helio24.label_shift.adjust). It is monotone in p, so within a week it is equivalent to moving the threshold.",
+    "assignment": "Each evaluation window uses the estimate of the latest update at or before its forecast time (helio24.label_shift.apply_estimates).",
+    "rate_bounds": "Every estimated rate is clipped to [1e-6, 1 - 1e-6]."
+  },
+  "control": {
+    "id": "control",
+    "definition": "Stored ensemble probabilities and stored per-year alert thresholds of artifacts/walk_forward_v2_20261112_r1. No refit, no new threshold."
+  },
+  "candidates": [
+    {
+      "id": "em_prior",
+      "definition": "correction with r from the Saerens EM iteration on the trailing scores, starting at the base rate b: r_{k+1} is the mean of the trailing probabilities adjusted from b to r_k, until |r_{k+1} - r_k| is at most 1e-10 or 1000 iterations are reached (then the last iterate is used and the update is flagged as not converged) (helio24.label_shift.em_rate). Alert at the stored alert threshold of the year."
+    },
+    {
+      "id": "mean_prior",
+      "definition": "correction with r equal to the plain mean of the trailing stored probabilities (the uncorrected estimate, helio24.label_shift.mean_rate), same schedule, span, warm-up and adjustment. A matched reference that separates the EM step from the rescaling. Alert at the stored alert threshold of the year."
+    }
+  ],
+  "population": "Exactly the stored control evaluation windows of each year: the evaluation keys of the control's fold must equal the keys of <control>/<year>/predictions.parquet, and the fold audit must equal the stored audit of the control report. The stored population excludes windows by label status (excluded_unassigned_major_event, excluded_ambiguous_harp), so even the unlabelled score set that feeds the prior estimate is label-conditioned (see limits).",
+  "order_of_operations": "Phase 0: input hashes and the stored control files; the stored alert fallback flags must equal alert_fallback_years. Phase 1: for each year every label at or after the evaluation year is hidden before the fold is built; the base rate is taken from the calibration windows; the stored keys and ensemble probabilities (no label column) give the weekly estimates and the corrected probabilities; thresholds.json (the stored control thresholds, used unchanged by both candidates), priors.csv (weekly estimates, no label) and corrected_<year>.parquet (keys, control, em_prior, mean_prior, update, no label) are written and the sha256 of every phase 1 file is recorded in phase1.json. Phase 2: only then are evaluation labels read. After phase 2 the phase 1 files must still have the recorded hashes, or the run fails.",
+  "budget": {
+    "model_fits": 0,
+    "candidates": 2,
+    "years": 6,
+    "new_thresholds": 0,
+    "weekly_estimates": "one per Monday 00:00 UTC of each evaluation year and estimator",
+    "downloads": 0,
+    "hyperparameter_search": 0,
+    "candidates_after_results": 0
+  },
+  "years": [2014, 2015, 2016, 2017, 2022, 2023],
+  "alert_fallback_years": [2022],
+  "years_note": "The years evaluated by the adopted pipeline. 2022 is an alert fallback year of the control; both candidates keep the control's stored threshold, so they share its fallback flag. The runner stops when the stored fallback flags differ from this list. 2014 to 2017 are cycle 24, 2022 and 2023 cycle 25.",
+  "acceptance": {
+    "tier": "alert",
+    "helps": "In a year, a candidate helps when its alert precision is higher than the control's (a candidate without alert windows has no precision and does not help) and its missed positive runs are not more than the control's (helio24.reference_forecasts.beats with the candidate as winner).",
+    "bootstrap": "Paired HARP-cluster bootstrap of the alert precision difference candidate minus control, 1000 draws, seed 24, 2.5 and 97.5 percent quantiles (scripts.audit_activity_history_relabelled.paired_precision_bootstrap).",
+    "interval_below_zero": "In a year, the interval of a candidate lies entirely below 0 when its upper bound is below 0. A year without a usable interval (no draw with alert windows in both arms) counts as below 0.",
+    "gain": "A candidate meets the gain rule when it helps in both 2022 and 2023 and in no evaluated year its interval lies entirely below 0 (scripts.audit_label_shift_prior.meets_gain).",
+    "also_reported": [
+      "Per year and arm at the alert tier: threshold and fallback flag, TP, FP, FN, TN, alert windows, precision with delivered window recall and HARP-cluster intervals, positive runs, missed positive runs, accuracy and always-negative accuracy (scripts.audit_two_tier.point)",
+      "Per year and candidate: the paired interval, the helps flag, and whether em_prior beats mean_prior by the same beats rule (descriptive)",
+      "Per year: windows whose probability was corrected, active updates, updates whose EM did not converge, and the base rate",
+      "Descriptive, after phase 2 only: per update, both estimated rates against the realised positive window rate of the trailing span and of the following week",
+      "Frozen-label comparison: the frozen-label result of docs/hard-negative-years-20261029.md, copied, not recomputed, never pooled"
+    ],
+    "result_meaning": "A test of a label-free probability correction, not an adoption. No reading adopts a correction, a threshold, an operating point or a dashboard default."
+  },
+  "reading": {
+    "P1_em_prior_gain": "em_prior meets the gain rule. Outcome label result:goal-met; the execution PR opens an agents:needs-human issue that asks the owner whether an adoption protocol is worth writing. Whether mean_prior also meets it is reported (em_step_attributed is true only when it does not).",
+    "P2_mean_prior_gain": "Otherwise, mean_prior meets the gain rule: the rescaling helps but the EM estimate does not. Outcome label result:partial.",
+    "P3_no_gain": "Otherwise, neither candidate meets the gain rule. Outcome label result:no-gain. Every per-year flag is reported as is.",
+    "exclusive": "The rules are applied in the order P1, P2, P3; the first that holds is the reading, so every result falls in exactly one (scripts.audit_label_shift_prior.decide)."
+  },
+  "acceptance_rule": {
+    "description": "Accept when em_prior helps in both 2022 and 2023 with no year whose paired HARP-cluster precision interval lies entirely below 0 (reading P1_em_prior_gain); reject otherwise.",
+    "metric_path": "decision.em_prior_meets_gain",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert tier per year for control, em_prior and mean_prior: the measures listed under acceptance.also_reported.",
+    "The per-year helps flags, the paired intervals, the gain flags, em_step_attributed and the reading."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json and config/operating-point-v3.json. The report gives precision with delivered recall and missed positive runs per year and arm at the alert tier, marks alert fallback years (2022), and keeps the frozen-label result of docs/hard-negative-years-20261029.md visible for comparison (copied, not recomputed; a different basis, never pooled).",
+  "limits": "The correction assumes label shift: the class-conditional score distributions stay as in the calibration year. The 2023 model change and the GOES-16 XRS scale change (issues #42 and #50) may violate this; that is part of what is tested, not something to tune. The stored probabilities are an ensemble of two separately calibrated models, so they are only approximately calibrated at the base rate, which biases both estimates. The unlabelled score set is the stored control population, which excludes windows by label status (excluded_unassigned_major_event, excluded_ambiguous_harp), so it is label-conditioned even though no label is read. The trailing span uses only evaluation-year scores, so the first weeks of each year are uncorrected by construction. Windows of one HARP repeat hourly and overlap in 23 of 24 hours, so the trailing span is dominated by a few active regions; counts are windows and positive runs, never independent events, and intervals are HARP-clustered and conditional on the stored thresholds. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No model fit, refit, calibration fit or models.joblib",
+    "No evaluation-year label in any estimate, correction or threshold; no label column of predictions.parquet read before phase 1 is hashed",
+    "No score with a forecast time at or after the update time in that update's estimate",
+    "No new threshold and no change to the stored thresholds",
+    "No estimator, span, step, warm-up, tolerance, iteration cap, year, measure or reading added or changed after results",
+    "No download, no event data and no relabel",
+    "No overwrite of an existing output directory",
+    "No model promotion, correction adoption, label set, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
