@@ -5,9 +5,83 @@ an M- or X-class flare within the next 24 hours.
 
 ## Current status
 
+All reports, in Turkish and English, are listed in the
+[report index / rapor dizini](docs/reports.md).
+
+### Development basis
+
+Since 2026-11-12, development reports and protocols rest on the relabelled
+development table and the adopted operating point
+[`config/operating-point-v3.json`](config/operating-point-v3.json), with the
+pipeline rebuilt under [`config/walk-forward-v2.json`](config/walk-forward-v2.json)
+([adoption report](docs/operating-point-v3-adoption-20261112.md)). The operating
+point has a watch tier (prior-year window recall 0.90) and an alert tier
+(prior-year precision 0.50, recall floor 0.10, fallback flag). The basis changed
+because only 29.6% (2022) and 28.9% (2023) of the mapped M/X flares fell inside a
+positive window of the frozen labels ([label coverage audit](docs/label-coverage-20261110.md),
+[relabelling report](docs/relabel-20261111.md)). The rebuilt pipeline reproduced
+the relabelled walk-forward bit for bit in every evaluated year (2014, 2015, 2016,
+2017, 2022, 2023).
+
+The alert tier meets its 0.50 precision target in 2014, 2015 and 2017. 2022 is an
+alert fallback year; there it delivers precision 0.4727 at recall 0.4822, and in
+2023 precision 0.4263 at recall 0.3879. The adoption changed the development basis,
+not the dashboard alert threshold in `app.py`. Evaluated years are adaptive
+development evidence, not an independent test. The 2024 to 2025 period is reserved
+as the final test and has not been read.
+
+### Newest results
+
+Each protocol was frozen before its result. Where it carries an `acceptance_rule`,
+the outcome is Hale's `interpret_result`; the reading is the frozen rule.
+
+- [SGAS activity of alert false positives](docs/alert-fp-activity-20261206.md):
+  `K3_timing_stands`, `result:no-gain`. The share of alert false positives with a
+  same-HARP C5.0 to C9.9 event in the prediction interval stays below the frozen
+  0.25 bound in every year, so timing work stays the route and no class-tolerant
+  protocol is justified.
+- [Late positive weighting](docs/late-positive-weighting-20261207.md):
+  `L3_no_gain`, `result:no-gain`. Weight 3 on late positive windows meets the
+  per-year primary acceptance in 2016 only and in neither cycle-25 year.
+- GOES scale harmonization (`goes-scale-harmonization-v1`): failed in phase 0,
+  before any label or fit. 4 XRA 1-8A rows from observatory SDO stop the strict
+  parse and the frozen G8 to G15 cutover check. There is no reading and no report;
+  it needs a new protocol version ([protocol ledger](agents/state/protocol-ledger.md)).
+- [Majority vote of the stored refit arms](docs/refit-vote-20261210.md):
+  `V3_no_gain`, `result:no-gain`. Neither vote meets the goal; in the 2022
+  fallback year both lower alert precision (0.4650 and 0.4661 against 0.4727)
+  with paired intervals below 0.
+- [Prior-fold trend stack](docs/prior-fold-trend-stack-20261211.md):
+  `T3_no_gain`, `result:no-gain`. Only 2015, 2016, 2017 and 2023 are evaluable.
+  In 2023 every stack lowers alert precision from 0.4263 to 0.3474, 0.3502 and
+  0.3499.
+- [Zero-fit reference forecasts](docs/reference-forecasts-20261211.md):
+  `R4_mixed`; Hale returns `reject`, so the issue carries `result:no-gain`
+  (the protocol's own table maps `R4_mixed` to `result:partial`). The stored alert
+  tier beats SGAS persistence in four and McIntosh Poisson in five of six years,
+  no reference beats it in any year, and in 2022 and 2023 every paired interval of
+  reference minus control precision lies below 0. Its weak cycle-25 precision is
+  therefore not a shared property of the period by the frozen drop rule.
+
+Earlier results on the adopted basis are also negative:
+[flare history at the alert tier](docs/activity-history-relabelled-20261112.md)
+(`R3_no_gain`),
+[zero-latency flare-history ceiling](docs/history-latency-ceiling-20261112.md)
+(`L2_no_gain_at_zero_latency`),
+[72-hour horizon](docs/horizon-72h-20261116.md) (`W3_no_gain`),
+[alert cooldown](docs/alert-cooldown-20261125.md) (`C3_no_gain`),
+[near-miss weighting](docs/near-miss-weighting-20261126.md) (`N3_no_gain`),
+[HARP life phase](docs/life-phase-20261126.md) (`L3_no_gain`),
+[SRS 24-hour evolution](docs/srs-evolution-20261127.md) (`S3_no_gain`) and
+[orbital phase and disk position](docs/orbital-disk-20261201.md) (`S3_no_gain`).
+No model, threshold, operating point or dashboard default has been adopted from
+these results.
+
+### Earlier work
+
 The first real-data experiment and local Streamlit dashboard are implemented.
 That experiment uses a deterministic 10% sample from partitions 1, 3 and 5.
-A second experiment now covers all five archives, with chronological probability
+A second experiment covers all five archives, with chronological probability
 calibration, recall targets and whole-region uncertainty intervals.
 
 See [the first experiment](docs/first-experiment.md) for measured results and
@@ -60,8 +134,10 @@ from Git. Downloaded data is not redistributed in this repository.
 
 All research and evaluation report documents are available in both languages
 through the [report index / rapor dizini](docs/reports.md).
-Publish their paired HTML editions with `python scripts/publish_reports.py`;
-open `artifacts/bilingual_reports/index.html` to choose a report and language.
+Publish their paired HTML editions into a new directory for each revision, for
+example `python scripts/publish_reports.py --output artifacts/bilingual_reports_<YYYYMMDD>_r<n>`,
+and open its `index.html` to choose a report and language. Earlier outputs are not
+overwritten.
 The publisher verifies source hashes and numerical table parity and preserves
 the original experiment artifacts. Future report revisions must update both editions.
 
@@ -69,7 +145,7 @@ the original experiment artifacts. Future report revisions must update both edit
 
 The [fourth experiment protocol](docs/fourth-experiment-protocol.md) fixes eight
 XGBoost candidates and a recall target of 95%. The
-[results report](docs/recall-first-results.md) compares every candidate, false
+[results report](docs/recall-first-results.en.md) compares every candidate, false
 alarms, probability quality, and threshold transfer between periods. None of
 the new candidates improved on the control. These are development results,
 not an independent test or a dashboard model replacement.
@@ -79,7 +155,7 @@ python scripts/run_recall_experiment.py
 python scripts/report_recall_experiment.py
 ```
 
-Training requires verified original partition 1–4 feature tables and the frozen
+Training requires verified original partition 1 to 4 feature tables and the frozen
 experiment-2 report. It refuses to overwrite `artifacts/experiment4/`. The report
 command can regenerate the standalone local HTML report without retraining.
 
@@ -171,7 +247,7 @@ damage to a satellite or the impact on Earth.
 
 ## Experiment 2: full-data calibration
 
-The [fixed protocol](docs/second-experiment-protocol.md) assigns partitions 1–2
+The [fixed protocol](docs/second-experiment-protocol.md) assigns partitions 1 and 2
 to training, 3 to calibration, 4 to threshold selection, and 5 to a retrospective
 audit. Partition 5 was already inspected; it is not an untouched final test.
 
@@ -307,7 +383,7 @@ Open `artifacts/metrics_summary/report.html` for the Turkish standalone report,
 including all 50 saved operating points, derived accuracy/F1/balanced accuracy,
 uncertainty intervals, calibration bins and event-association sensitivity.
 Counts are checked before rendering; existing experiments are not modified.
-The [tracked metrics summary](docs/metrics-status-report.md) explains the headline
+The [tracked metrics summary](docs/metrics-status-report.en.md) explains the headline
 results and their limits. The report does not turn previously inspected data
 into a new final test.
 
