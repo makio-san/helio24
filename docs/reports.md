@@ -193,3 +193,5 @@ their technical names. Numeric tables retain the source document's number notati
 | Benimsenen hatta alarm katmanında bileşen logitlerinin ve nedensel skor eğiliminin önceki kat lojistik yığını / Prior-fold logistic stack of the constituent logits and the causal score trend at the alert tier on the adopted pipeline | [Türkçe](prior-fold-trend-stack-20261211.tr.md) | [English](prior-fold-trend-stack-20261211.md) |
 
 | Benimsenen hatta 24 saatlik alarm katmanına karşı model eğitmeyen SGAS kalıcılık ve McIntosh Poisson referans tahminleri / Zero-fit SGAS persistence and McIntosh Poisson reference forecasts against the 24-hour alert tier on the adopted pipeline | [Türkçe](reference-forecasts-20261211.tr.md) | [English](reference-forecasts-20261211.md) |
+
+| Benimsenen hatta alarm katmanında değiştirilmemiş tariflerin HARP bootstrap torbalaması ile tek yeniden eğitim gürültü kolunun karşılaştırması / HARP bootstrap bagging of the unchanged recipes against a single-refit noise arm at the alert tier on the adopted pipeline | [Türkçe](harp-bagging-20261212.tr.md) | [English](harp-bagging-20261212.md) |
