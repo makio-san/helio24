@@ -62,6 +62,12 @@ the outcome is Hale's `interpret_result`; the reading is the frozen rule.
   no reference beats it in any year, and in 2022 and 2023 every paired interval of
   reference minus control precision lies below 0. Its weak cycle-25 precision is
   therefore not a shared property of the period by the frozen drop rule.
+- [HARP bootstrap bagging](docs/harp-bagging-20261212.md): `B3_no_gain`,
+  `result:no-gain`; Hale returns `reject`. Neither the mean of 3 HARP-bootstrap
+  refits of the unchanged recipes (`bag3`) nor a single refit (`refit_unchanged`)
+  meets the per-year primary acceptance in any of the six years. In the 2022
+  fallback year `bag3` lowers alert precision from 0.4727 to 0.4391 with a paired
+  interval below 0.
 
 Earlier results on the adopted basis are also negative:
 [flare history at the alert tier](docs/activity-history-relabelled-20261112.md)
