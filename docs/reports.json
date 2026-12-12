@@ -614,5 +614,12 @@
     "source_sha256": "bb15ceec5b634a92802514d4de72bcd5158f7315e7f7cfc1b65bd0b564aee89a",
     "en": "reference-forecasts-20261211.md",
     "tr": "reference-forecasts-20261211.tr.md"
+  },
+  {
+    "id": "harp-bagging-20261212",
+    "source_language": "en",
+    "source_sha256": "8bc3e975cf92365871c63b6346617eecc77ade251618c7a9114dc25e62df42e7",
+    "en": "harp-bagging-20261212.md",
+    "tr": "harp-bagging-20261212.tr.md"
   }
 ]
