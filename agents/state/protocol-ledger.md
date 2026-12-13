@@ -18,3 +18,4 @@ or delete a line.
 | 2026-12-11 | prior-fold-trend-stack-v1 | 31b3c18 | artifacts/prior_fold_trend_stack_20261211_r1 | 9cd152e4af64 | T3_no_gain | docs/prior-fold-trend-stack-20261211.md |
 | 2026-12-11 | reference-forecasts-v1 | 2157316 | artifacts/reference_forecasts_20261211_r1 | 0d7e27e366fd | R4_mixed | docs/reference-forecasts-20261211.md |
 | 2026-12-12 | harp-bagging-v1 | 77c825b | artifacts/harp_bagging_20261212_r1 | 7fe06413732d | B3_no_gain | docs/harp-bagging-20261212.md |
+| 2026-12-13 | missed-run-audit-v1 | 140b45c | artifacts/missed_run_audit_20261213_r1 | 7e06f2b06ba4 | E2_onset | docs/missed-run-audit-20261213.md |

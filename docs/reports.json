@@ -621,5 +621,12 @@
     "source_sha256": "8bc3e975cf92365871c63b6346617eecc77ade251618c7a9114dc25e62df42e7",
     "en": "harp-bagging-20261212.md",
     "tr": "harp-bagging-20261212.tr.md"
+  },
+  {
+    "id": "missed-run-audit-20261213",
+    "source_language": "en",
+    "source_sha256": "705a1926945cd7cf8ebf7936ffc94958ebbfebd9fa5fbf1fa9b5371482dd5a00",
+    "en": "missed-run-audit-20261213.md",
+    "tr": "missed-run-audit-20261213.tr.md"
   }
 ]
