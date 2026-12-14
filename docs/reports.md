@@ -197,3 +197,5 @@ their technical names. Numeric tables retain the source document's number notati
 | Benimsenen hatta alarm katmanında değiştirilmemiş tariflerin HARP bootstrap torbalaması ile tek yeniden eğitim gürültü kolunun karşılaştırması / HARP bootstrap bagging of the unchanged recipes against a single-refit noise arm at the alert tier on the adopted pipeline | [Türkçe](harp-bagging-20261212.tr.md) | [English](harp-bagging-20261212.md) |
 
 | Benimsenen hatta alarm katmanının kaçırdığı pozitif koşuların olay düzeyinde denetimi / Event-level audit of the positive runs the alert tier misses on the adopted pipeline | [Türkçe](missed-run-audit-20261213.tr.md) | [English](missed-run-audit-20261213.md) |
+
+| Benimsenen hatta saklı alarm olasılıklarının etiketsiz haftalık önsel kayma düzeltmesi / Label-free weekly prior-shift correction of the stored alert probabilities on the adopted pipeline | [Türkçe](label-shift-prior-20261214.tr.md) | [English](label-shift-prior-20261214.md) |
