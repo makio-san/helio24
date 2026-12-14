@@ -91,6 +91,16 @@ OMP_NUM_THREADS=3 python -m scripts.audit_label_shift_prior --config config/labe
 - `_r3` tamamlandı. `phase1.json` dosyası `_r2`'ninkiyle aynıdır (`62f1a96a0af5`); yani düzeltilmiş olasılıklar `_r2`
   herhangi bir etiketi okumadan önce sabitlenmişti ve değişmedi.
 
+Kullanılan kod. Üç denemenin hepsi `main` commit `8f8b88a` üzerinden başladı; `_r2` `f2a5cc2` düzeltmesiyle, `_r3` ise
+`f2a5cc2` ve `a2372ec` düzeltmeleriyle çalıştı; ikisi de yürütme dalındadır, `main` üzerinde değildir. `a2372ec`
+düzeltmesi, başka çalıştırıcıların da içe aktardığı ortak yardımcı `scripts/audit_alarm_persistence.py` dosyasını
+değiştiriyordu. İncelemede düzeltme protokolün kendi çalıştırıcısına taşındı: `02380ce` düzeltmesi ortak yardımcıyı
+`main` haline geri getirir ve hiç alarm penceresi olmayan bir kuralı `scripts/audit_label_shift_prior.py` içinde sayar;
+alarm penceresi olan kurallar yine değişmeden `scripts.audit_two_tier.point` üzerinden geçer. Çalıştırıcının `02380ce`
+üzerinde geçici bir dizine yapılan ve ardından silinen tekrarı, 19 çıktı dosyasının hepsini `_r3` ile bayt bayt aynı
+yazdı (`report.json` dahil her dosya için aynı sha256). Bu tekrar aynı değerlendirme etiketlerini yeniden okudu; yeni bir
+yürütme değil, commit edilmiş kodun yeniden üretim denetimidir ve bu rapordaki hiçbir şey ondan gelmez.
+
 Çalıştırmadan önce protokolün adlandırdığı her girdi sha256 değerine karşı denetlendi. Çalıştırıcı yıllık kontrol
 `predictions.parquet` ve `thresholds.json` dosyalarını kontrolün `artifact_hashes` değerlerine karşı denetledi, saklı
 alarm yedek yıllarının protokol listesine (2022) eşit olduğunu doğruladı ve yeniden etiketlenmiş tablonun katının saklı

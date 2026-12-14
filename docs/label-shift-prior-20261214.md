@@ -86,6 +86,15 @@ protocol says, and each fix is its own `fix(research): ...` commit with a test.
 - `_r3` completed. Its `phase1.json` is identical to the one of `_r2` (`62f1a96a0af5`), so the corrected probabilities
   were fixed before `_r2` read any label and did not change.
 
+Code used. All three attempts started from `main` commit `8f8b88a`; `_r2` ran with fix `f2a5cc2` and `_r3` with fixes
+`f2a5cc2` and `a2372ec`, both on the execution branch and not on `main`. Fix `a2372ec` changed the shared helper
+`scripts/audit_alarm_persistence.py`, which other runners import. In review it was moved into the protocol's own runner:
+fix `02380ce` restores the shared helper to `main` and counts a rule without alert windows in
+`scripts/audit_label_shift_prior.py`; rules with alert windows still go through `scripts.audit_two_tier.point` unchanged.
+A repeat of the runner at `02380ce` into a throwaway directory, deleted afterwards, wrote all 19 output files
+byte-identical to `_r3` (same sha256 for each file, `report.json` included). That repeat read the same evaluation labels
+again; it is a reproduction check of the committed code, not a new execution, and nothing in this report comes from it.
+
 Before the run every input named by the protocol was checked against its sha256. The runner checked the per-year control
 `predictions.parquet` and `thresholds.json` against the control's `artifact_hashes`, confirmed that the stored alert
 fallback years equal the protocol list (2022), and checked that the fold of the relabelled table equals the stored
