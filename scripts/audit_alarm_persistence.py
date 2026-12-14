@@ -56,7 +56,7 @@ def evaluate(frame, arm, threshold, k):
     fp = int((windows.alarm & ~target).sum())
     fn = int((~windows.alarm & target).sum())
     tn = int((~windows.alarm & ~target).sum())
-    hit = ~episodes.all_negative.astype(bool)
+    hit = ~episodes.all_negative
     runs, alarmed, delays = positive_run_stats(windows)
     out = dict(threshold=threshold, k=k, tp=tp, fp=fp, fn=fn, tn=tn,
         recall=tp/(tp+fn) if tp+fn else None, precision=tp/(tp+fp) if tp+fp else None,

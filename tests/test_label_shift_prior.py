@@ -383,3 +383,28 @@ def test_run_refuses_an_existing_output_and_changed_inputs(executed, tmp_path):
         refused(lambda c, f=field: c['evidence'].update({f: '0'*64}), field)
     refused(lambda c: c.update(alert_fallback_years=[2023]), 'fallback')
     refused(lambda c: c['years'].append(2024), 'reserved')
+
+
+def alert_frame():
+    times = pd.date_range('2016-01-01', periods=24, freq='h', tz='UTC')
+    return pd.DataFrame({'harp': [1]*12+[2]*12, 'forecast_time': list(times[:12])*2, 'target': [0, 1]*12,
+                         'missing_fraction': 0.0, 'probability': 0.1})
+
+
+def test_alert_point_counts_a_rule_without_any_alarm():
+    tier = dict(threshold=0.5, calibration_recall=0.4, calibration_precision=0.2)
+    row = runner.point(alert_frame(), 'alert', tier, 2016)
+    assert row['tp'] == row['fp'] == row['alarm_windows'] == row['episodes'] == 0
+    assert row['fn'] == 12 and row['tn'] == 12 and row['recall'] == 0.0 and row['precision'] is None
+    assert row['positive_runs'] == row['missed_positive_runs'] == 12 and row['positive_runs_alarmed'] == 0
+    assert row['episode_precision'] is None and row['accuracy'] == row['always_negative_accuracy'] == 0.5
+    assert row['fallback'] is False and row['threshold'] == 0.5
+
+
+def test_alert_point_with_alarms_is_the_two_tier_point():
+    frame = alert_frame()
+    frame.loc[frame.target.eq(1) & frame.harp.eq(1), 'probability'] = 0.9
+    tier = dict(threshold=0.5, calibration_recall=0.4, calibration_precision=0.2, fallback=True)
+    row = runner.point(frame, 'alert', tier, 2016)
+    assert row == runner.two_tier_point(frame, 'alert', tier, 2016)
+    assert row['tp'] == 6 and row['fp'] == 0 and list(row) == list(runner.point(alert_frame(), 'alert', tier, 2016))

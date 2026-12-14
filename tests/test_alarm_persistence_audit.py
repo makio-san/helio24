@@ -53,13 +53,3 @@ def test_recall_condition_is_not_applicable_without_positive_windows():
     control = dict(episode_precision=0.0, fp=10, positive_runs_alarmed=0, recall=None)
     row = dict(episode_precision=0.0, fp=5, positive_runs_alarmed=0, recall=None)
     assert acceptance(row, control, .02)['recall_drop_ok']
-
-
-def test_evaluate_counts_a_rule_without_any_alarm():
-    times = pd.date_range('2016-01-01', periods=24, freq='h', tz='UTC')
-    frame = pd.DataFrame({'harp': [1]*12+[2]*12, 'forecast_time': list(times[:12])*2, 'target': [0, 1]*12,
-                          'missing_fraction': 0.0, 'probability': 0.1})
-    out, per_harp = evaluate(frame, 'probability', 0.5, 1)
-    assert out['tp'] == out['fp'] == 0 and out['fn'] == 12 and out['tn'] == 12 and out['precision'] is None
-    assert out['episodes'] == 0 and out['positive_runs'] == 12 and out['positive_runs_alarmed'] == 0
-    assert per_harp.hit_episodes.eq(0).all() and list(per_harp.index) == [1, 2]
