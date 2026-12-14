@@ -124,6 +124,17 @@ def test_corrections_apply_the_latest_update_and_keep_uncorrected_windows():
     assert 'target' not in out.columns
 
 
+def test_corrections_accept_stored_microsecond_forecast_times():
+    scores = year_scores(2022)
+    stored = scores.assign(forecast_time=scores.forecast_time.dt.as_unit('us'))
+    estimates = weekly_estimates(stored, 2022, 0.05)
+    out = apply_estimates(stored, estimates, 0.05)
+    reference = apply_estimates(scores.assign(forecast_time=scores.forecast_time.dt.as_unit('ns')), estimates, 0.05)
+    assert out.corrected.any()
+    for column in ['control', 'em_prior', 'mean_prior', 'corrected']:
+        assert np.array_equal(out[column].to_numpy(), reference[column].to_numpy())
+
+
 def test_every_result_falls_into_exactly_one_reading():
     years = [2016, 2022, 2023]
     levels = [(None, 9, None), (0.5, 3, -0.05), (0.5, 3, 0.1), (0.5, 1, 0.1), (0.2, 1, 0.1)]
