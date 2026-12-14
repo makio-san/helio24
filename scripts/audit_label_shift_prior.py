@@ -12,15 +12,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from helio24.calibration import cluster_intervals
 from helio24.label_shift import (ESTIMATORS, KEY, MAX_ITERATIONS, RATE_FLOOR, RESERVED_START, SPAN, STEP, TOLERANCE, WARM_UP,
                                  apply_estimates, weekly_estimates)
 from helio24.reference_forecasts import beats
 from helio24.v2_training import load_development
 from helio24.walk_forward import annual_fold
 from scripts.audit_activity_history_relabelled import paired_precision_bootstrap
-from scripts.audit_alarm_persistence import sha
+from scripts.audit_alarm_persistence import positive_run_stats, sha
 from scripts.audit_near_miss_weighting import blind
-from scripts.audit_two_tier import point
+from scripts.audit_two_tier import point as two_tier_point
 
 META = [*KEY, 'observation_start', 'prediction_end', 'target', 'label_status', 'missing_fraction']
 CANDIDATES = list(ESTIMATORS)
@@ -31,6 +32,34 @@ READINGS = ['P1_em_prior_gain', 'P2_mean_prior_gain', 'P3_no_gain']
 OUTCOME = {'P1_em_prior_gain': 'result:goal-met', 'P2_mean_prior_gain': 'result:partial', 'P3_no_gain': 'result:no-gain'}
 FROZEN = dict(span_days=90, step_days=7, warm_up_days=30, em_tolerance=1e-10, em_max_iterations=1000, rate_floor=1e-6)
 PHASE1_COLUMNS = [*KEY, 'ensemble']
+
+
+def point(frame, tier, chosen, year):
+    """The two-tier alert point of one rule and year, also for a rule that raises no alarm.
+
+    A rule with at least one alert window goes through `scripts.audit_two_tier.point` unchanged. The shared
+    alarm episode evaluation behind it fails on an empty episode table, so a rule without any alert window
+    is counted here: 0 TP, 0 FP, 0 episodes, every positive window and positive run missed, no precision.
+    """
+    if frame.probability.ge(chosen['threshold']).any():
+        return two_tier_point(frame, tier, chosen, year)
+    windows = frame.sort_values(['harp', 'forecast_time']).reset_index(drop=True).assign(alarm=False)
+    if windows.duplicated(['harp', 'forecast_time']).any():
+        raise ValueError('Duplicate forecast key')
+    positives = int(windows.target.eq(1).sum())
+    negatives = len(windows)-positives
+    runs, _, _ = positive_run_stats(windows)
+    interval = cluster_intervals(frame.target.to_numpy(), frame.probability.to_numpy(), frame.harp.to_numpy(),
+                                 chosen['threshold'])
+    row = dict(year=year, tier=tier, threshold=chosen['threshold'],
+               calibration_recall=chosen.get('calibration_recall'), calibration_precision=chosen.get('calibration_precision'),
+               fallback=chosen.get('fallback', False))
+    row.update(tp=0, fp=0, fn=positives, tn=negatives, recall=0.0 if positives else None, precision=None, alarm_windows=0,
+               episodes=0, episode_precision=None, positive_runs=runs, positive_runs_alarmed=0)
+    row.update(missed_positive_runs=runs, accuracy=negatives/len(windows), always_negative_accuracy=negatives/len(windows),
+               precision_lower=interval['precision']['lower'], precision_upper=interval['precision']['upper'],
+               recall_lower=interval['recall']['lower'], recall_upper=interval['recall']['upper'])
+    return row
 
 
 def check_protocol(config):

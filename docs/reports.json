@@ -628,5 +628,12 @@
     "source_sha256": "705a1926945cd7cf8ebf7936ffc94958ebbfebd9fa5fbf1fa9b5371482dd5a00",
     "en": "missed-run-audit-20261213.md",
     "tr": "missed-run-audit-20261213.tr.md"
+  },
+  {
+    "id": "label-shift-prior-20261214",
+    "source_language": "en",
+    "source_sha256": "85a67fdabf0ef5578b6604eed0e74ebfa572fdf051a66eb6feeb5bf5590ab3e9",
+    "en": "label-shift-prior-20261214.md",
+    "tr": "label-shift-prior-20261214.tr.md"
   }
 ]
