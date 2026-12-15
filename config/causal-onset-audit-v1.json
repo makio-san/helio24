@@ -1,0 +1,113 @@
+{
+  "id": "causal-onset-audit-v1",
+  "status": "frozen_before_any_audit_count",
+  "date": "2026-12-15",
+  "goal": "Zero-fit descriptive audit on the stored predictions of the adopted pipeline: recompute the onset split of the positive runs of config/missed-run-audit-v1.json with the causal SGAS state of config/activity-history-v1.json at run start (causal_quiet, causal_active, no_history excluded), place every missed causal_quiet run on the stored watch and alert scale of the control (watch tier reached or not, highest stored ensemble divided by the stored alert threshold), and let a frozen reading rule decide whether a forecast-time onset concentration exists in both cycle-25 years and, if so, whether its missed runs point to a threshold route or an input route.",
+  "why": "Idea issue #69. The E2_onset reading of docs/missed-run-audit-20261213.md (result:goal-met) rests on a retrospective onset flag: SGAS events up to run start without any issue delay, attributed by NOAA_ARS after the fact; its Limits say the flag is not available at forecast time. config/activity-history-v1.json already defines a causal SGAS state (products issued at or before t - 30 min, 75-hour span, history_available, reg_mx_3d). docs/alert-cooldown-20261125.md shows that the stored watch tier misses far fewer positive runs than the stored alert tier, so a missed run can still sit above the watch threshold. Park, Leka, Kusano et al. 2020 (arXiv:2001.02808) evaluate the first event of an active period separately; Camporeale and Berger 2025 (arXiv:2508.01114) report weak detection of the first flare after quiet periods. SGAS here only describes evaluation positives of the stored control and is never a model input, a threshold input or a label.",
+  "evidence": {
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "run_audit": "artifacts/missed_run_audit_20261213_r1",
+    "run_audit_report_sha256": "7e06f2b06ba4bbd2ea0ab244de0fe208d95ec6e2590365e0b6d2d30d112fc77b",
+    "run_audit_protocol": "config/missed-run-audit-v1.json",
+    "run_audit_protocol_sha256": "7a0e5eb0a0860051fa83764f8cc24f36cb5ae8384f0a683d06fc64dc10613536",
+    "sgas_directory": "data/activity_summaries_20261109_r1",
+    "sgas_manifest_sha256": "bc41aee04ac893da9278ed1b4fd3f97b90e90e28a956f93b0e1125a5dd1eb91d",
+    "mapping_directory": "data/harp_noaa_mapping_20261109_r1",
+    "mapping_manifest_sha256": "01b8f7cd0489233a49d06af33d5768ee7d256d8ca02dc05618e2b0dd86a27bf8",
+    "history_protocol": "config/activity-history-v1.json",
+    "history_protocol_sha256": "f8797376e56bf6be386181fd160f3fde21e8fa9797efe5274316b577cf195d40",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "probability_column": "ensemble",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json must match their sha256 in artifact_hashes of the control report.json; models.joblib is never opened. Per year <run_audit>/runs_<year>.parquet must match its sha256 in artifact_hashes of the run audit report.json, and the protocol_sha256 of that report must equal run_audit_protocol_sha256. Every SGAS and mapping file must match its sha256 in its manifest. The history and pipeline protocol files must match their sha256.",
+    "other_inputs": "None. No SRS product, no SWAN-SF V2 event row, no HEK file, no concurrent-HARP set, no m72 artifact, no download."
+  },
+  "sgas_issue_dates_before": "2024-01-01",
+  "sources": {
+    "sgas": "Issued NOAA SGAS products, parsed by scripts.audit_activity_history.parse_sgas exactly as scripts.audit_activity_history.load_sgas does (issue time, every parsed section A row with its NOAA number and X-ray class, the X-ray background). Only manifest records whose date and issued_utc lie before 2024-01-01 are opened; any other record is skipped unopened and counted. The SGAS and mapping manifests must end on or before 2023-12-31 (scripts.audit_alert_fp_activity.check_source_period).",
+    "mapping": "JSOC hmi.sharp_cea_720s daily NOAA_ARS, read with scripts.audit_region_context_sources.load_mapping, as in config/activity-history-v1.json."
+  },
+  "population": {
+    "definition": "The evaluation windows of the control artifact, one per HARP and hour, as stored, and the positive runs of config/missed-run-audit-v1.json as stored in runs_<year>.parquet of the run audit. Window, positive window, positive run and alarmed positive run counts are those frozen in config/missed-run-audit-v1.json; the runner stops when any of them differs.",
+    "windows": {"2014": 78351, "2015": 70554, "2016": 43142, "2017": 19843, "2022": 65593, "2023": 96991},
+    "positive_windows": {"2014": 2436, "2015": 1461, "2016": 214, "2017": 265, "2022": 2190, "2023": 4091},
+    "positive_runs": {"2014": 88, "2015": 57, "2016": 8, "2017": 6, "2022": 72, "2023": 159},
+    "alarmed_positive_runs": {"2014": 22, "2015": 30, "2016": 5, "2017": 3, "2022": 40, "2023": 91},
+    "labels": "The target of every evaluation window is read from the shards of the relabelled table (each shard checked against the table report) and must equal the target stored with the control predictions. No window outside the evaluation year is read.",
+    "run_check": "The positive runs are recomputed from the stored targets and the stored alert_alarm with scripts.audit_missed_runs.positive_runs; harp, run_start, run_last and status of every run must equal the stored run list, else the runner stops. The run list is never filtered, extended or re-ordered."
+  },
+  "control": {"id": "control", "definition": "The stored adopted pipeline at its stored per-year watch and alert thresholds (thresholds.json, keys watch.threshold and alert.threshold). The stored alert_alarm must equal ensemble >= the stored alert threshold of the year. No refit, no new threshold, no candidate."},
+  "causal_state": {
+    "bins": ["causal_quiet", "causal_active"],
+    "excluded_bin": "no_history",
+    "focus_bin": "causal_quiet",
+    "definition": "scripts.audit_activity_history.attach_history at the run's first window (harp, run_start), with the availability_rule of config/activity-history-v1.json: only SGAS products issued at or before run_start - 30 min, regional events through the HARP's NOAA_ARS on the UT date of run_start, 75-hour span on issue time. causal_quiet: history_available 1 and reg_mx_3d equal to 0. causal_active: history_available 1 and reg_mx_3d above 0. no_history: history_available 0 (no NOAA number, or no SGAS issued in the last 75 hours); it is excluded from every share and never encoded as quiet.",
+    "window_span_hours": 75,
+    "safety_minutes": 30,
+    "retrospective_bin_role": "The onset column (first_event, follow_up, unknown) of the stored run list is read only to build the agreement table. It never defines, filters or changes a causal bin, a share or a reading."
+  },
+  "score_scale": {
+    "watch_reached": "True when at least one stored window of the run's HARP with forecast time in [run_start - 24 h, run_last] has stored ensemble >= the stored watch threshold of the evaluation year. Windows before 1 January of the evaluation year are not read; such runs carry lookback_truncated true and are counted.",
+    "watch_reached_in_run": "Same over the run's own windows only. Descriptive.",
+    "alert_ratio": "Highest stored ensemble over the run's own windows divided by the stored alert threshold of the year. A missed run has alert_ratio below 1 by the stored alert state; the runner stops otherwise.",
+    "alert_ratio_bins": ["below_0.25", "0.25_to_0.50", "0.50_to_0.75", "0.75_to_1.00", "1.00_and_above"],
+    "alert_ratio_bin_definition": "Half-open: [0, 0.25), [0.25, 0.50), [0.50, 0.75), [0.75, 1.00), at least 1.00.",
+    "lookback_hours": 24,
+    "reading_role": "watch_reached of missed causal_quiet runs enters the route rule; every other score column is descriptive."
+  },
+  "bootstrap": {"draws": 1000, "seed": 24, "cluster": "harp", "quantiles": [0.025, 0.975]},
+  "bootstrap_definition": "Per year: HARP-cluster bootstrap of the share of causal_quiet among classified missed runs minus its share among classified alarmed runs (scripts.audit_alert_fp_activity.share_bootstrap, missed in the first and alarmed in the second population). HARPs with a classified run of either status are resampled with replacement; a draw without a classified run of either status is dropped and draws_used is reported. A missing interval counts as not above 0.",
+  "reading_parameters": {"minimum_classified_runs_per_status": 10, "cycle25_years": [2022, 2023], "focus_bin": "causal_quiet", "watch_share_bound": 0.5},
+  "year_condition": "The causal onset condition holds in a year when there are at least 10 classified (causal_quiet or causal_active) missed runs and at least 10 classified alarmed runs, the causal_quiet share among classified missed runs is above its share among classified alarmed runs, and the lower bound of the bootstrap interval of that difference is above 0. A year below either minimum is reported as not assessable and does not meet the condition.",
+  "route_measure": "Per year: watch_share, the number of missed causal_quiet runs with watch_reached true divided by the number of missed causal_quiet runs. The route of a year is threshold when watch_share is at least 0.5, input otherwise. When the causal onset condition holds in a year there is at least one missed causal_quiet run, so watch_share is defined.",
+  "reading": {
+    "Q1_threshold_route": "The causal onset condition holds in both 2022 and 2023, and the route is threshold in both: the missed forecast-time quiet runs mostly already reach the stored watch tier. Follow-up it justifies: a protocol on how quiet-state runs above the watch threshold are escalated (for example a state-aware alert rule), with no new input. Outcome label result:goal-met.",
+    "Q2_input_route": "Otherwise, the causal onset condition holds in both 2022 and 2023, and the route is input in both: the missed forecast-time quiet runs mostly stay below the stored watch tier. Follow-up: a protocol on new forecast-time inputs for quiet regions; no threshold change can reach them. Outcome label result:goal-met.",
+    "Q3_mixed_route": "Otherwise, the causal onset condition holds in both 2022 and 2023, and the two years disagree on the route. Follow-up: none from this audit alone; both watch shares are named in the report. Outcome label result:partial.",
+    "Q4_partial": "Otherwise, the causal onset condition holds in exactly one of 2022 and 2023. Follow-up: none from this audit alone. Outcome label result:partial.",
+    "Q5_no_causal_onset": "Otherwise: the onset concentration of docs/missed-run-audit-20261213.md is not found in the causal SGAS state in either cycle-25 year, so the retrospective onset reading is not a forecast-time route. Follow-up: none. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one. Watch shares are reported for every year, also when the condition does not hold. The 2014 to 2017 conditions and shares are reported and never read."
+  },
+  "acceptance_rule": {
+    "description": "Accept when the causal onset condition holds in both cycle-25 years and both years give the same route (readings Q1_threshold_route or Q2_input_route); reject otherwise (Q3_mixed_route, Q4_partial or Q5_no_causal_onset).",
+    "metric_path": "decision.causal_onset_with_agreed_route",
+    "op": ">=",
+    "value": 1
+  },
+  "order_of_operations": "Phase 1 reads only harp, forecast_time, prediction_end, ensemble and alert_alarm of the stored predictions, the stored thresholds, the SGAS and the mapping sources; for every evaluation window it writes history_available, reg_mx_3d, the causal state, the stored alert state, the watch state and ensemble divided by the stored alert threshold (windows_<year>.parquet), with their hashes and the stored thresholds in selections.json. Phase 2 reads the labels and the stored run list, checks the phase 1 files against their hashes, recomputes and checks the runs, and only then counts.",
+  "budget": {"model_fits": 0, "constituent_fits": 0, "candidate_rules": 0, "new_thresholds": 0, "hyperparameter_search": 0, "downloads": 0, "rules_after_results": 0},
+  "years": [2014, 2015, 2016, 2017, 2022, 2023],
+  "alert_fallback_years": [2022],
+  "years_note": "The years of config/missed-run-audit-v1.json. Only 2022 and 2023 are read; no year is chosen by any result. 2022 is an alert fallback year: its stored alert threshold comes from the fallback rule of config/walk-forward-v2.json and is marked in every table. The runner stops when the stored fallback flags differ from this list.",
+  "measures": [
+    "Per year, status (missed, alarmed) and causal bin (causal_quiet, causal_active, no_history): runs, positive windows, alarmed positive windows, HARPs, share of the status and share of the classified runs of the status (states.csv).",
+    "Per year: classified missed and alarmed runs, both causal_quiet shares, their difference, its HARP-cluster interval with draws_used, assessable, condition met, missed causal_quiet runs, those with watch_reached, watch_share and route (differences.csv).",
+    "Per year, status and causal bin: runs with watch_reached, with watch_reached_in_run, with lookback_truncated, and runs per alert_ratio bin; quantiles 0, 0.10, 0.25, 0.50, 0.75, 0.90 and 1 of alert_ratio (score_scale.csv).",
+    "Per year and status: runs per retrospective onset bin (first_event, follow_up, unknown) and causal bin, and the share of runs classified on both sides where first_event pairs with causal_quiet or follow_up with causal_active (agreement.csv).",
+    "Per year and tier (watch, alert): control window precision, delivered window recall, positive runs, alarmed positive runs and missed positive runs from the stored states, with the HARP-cluster intervals of the existing tier code (control.csv).",
+    "Per year: one row per positive run with every attribute above (runs_<year>.parquet).",
+    "SGAS products read, records skipped or unavailable, unparsed event lines; conditions, watch shares and routes per year, decision and reading (report.json)."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json. Precision with delivered recall and missed positive runs per year and tier of the control are recomputed from the stored states in control.csv, 2022 is marked as the alert fallback year, and the frozen-label results of the adopted reports stay visible in the report for comparison. This audit adds no candidate.",
+  "limits": "Descriptive audit: it decides only which route the next onset protocol takes and changes no model, label, threshold or default. The causal state is forecast-time with respect to SGAS issue times, but NOAA_ARS on the forecast date is the definitive JSOC association fixed after the fact, accepted as in config/activity-history-v1.json; the report must say so. reg_mx_3d counts M/X events listed in products issued in the last 75 hours, which cover roughly the previous three UT days, so causal_quiet and the retrospective first_event (72 hours, no issue delay) differ by construction; the agreement table shows how much. SGAS lists energetic events, not every flare, and archived text may differ from the bytes first issued. The run list depends on evaluation labels, which is acceptable only for a descriptive audit; its result must not select anything on 2022 or 2023 later without a new protocol. Positive runs, not flares: runs and windows are counted, never independent events, and intervals are HARP-clustered. The watch lookback does not cross 1 January of the evaluation year. 2016 and 2017 have very few positive runs. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No model fit, refit or calibration",
+    "No threshold selection or retuning: only the stored watch and alert thresholds and the stored alert state",
+    "No SGAS value as a model input, threshold input or training label",
+    "No retrospective onset bin used to define, filter or change a causal bin, a share or a reading",
+    "No causal bin, focus bin, minimum, bound, span, lookback, year or reading added, dropped or changed after any count",
+    "No evaluation-year selection: the years are fixed here and the reading uses 2022 and 2023 only",
+    "No m72 artifact, no concurrent-HARP set, no SRS product and no SWAN-SF V2 event row",
+    "No SGAS product with an issue date at or after 2024-01-01 opened",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
