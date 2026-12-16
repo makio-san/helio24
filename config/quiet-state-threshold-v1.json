@@ -1,0 +1,236 @@
+{
+  "id": "quiet-state-threshold-v1",
+  "status": "frozen_before_any_candidate_result",
+  "date": "2026-12-16",
+  "goal": "Test whether a prior-year alert threshold chosen separately for windows in a causal SGAS quiet state (state_split) lowers the missed positive runs of the 24-hour alert tier in both 2022 and 2023 without lowering alert precision by more than a frozen margin, against the same refit of the unchanged recipes with one pooled alert threshold (refit_unchanged), on the adopted development basis (relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json).",
+  "why": "Idea issue #70. docs/missed-run-audit-20261213.md (reading E2_onset) found the missed alert-tier positive runs of 2022 and 2023 concentrated in first events of a region after at least 72 quiet hours. The adopted alert threshold is one number per year chosen on pooled calibration windows, most of whose positives belong to regions that are already flaring, so a quiet region has to clear a bar set by follow-up activity. docs/activity-history-relabelled-20261112.md (R3_no_gain) found that SGAS history as model inputs did not raise alert precision; here the history state only routes the threshold and is never an input. docs/harp-bagging-20261212.md is the precedent for a refit_unchanged arm that is not required to reproduce the stored control (issue #33). Sources named in the issue: Camporeale and Berger 2025, arXiv:2508.01114 (calibration and false alarms worst for the first flare after quiet periods); Park, Leka, Kusano et al. 2020, ApJ 890, 124, arXiv:2001.02808 (prior flare history matters; the first event of an active period is evaluated separately). The state definition was taken from that audit of 2022 and 2023 and is fixed here before any candidate result.",
+  "evidence": {
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "sgas_directory": "data/activity_summaries_20261109_r1",
+    "sgas_manifest_sha256": "bc41aee04ac893da9278ed1b4fd3f97b90e90e28a956f93b0e1125a5dd1eb91d",
+    "mapping_directory": "data/harp_noaa_mapping_20261109_r1",
+    "mapping_manifest_sha256": "01b8f7cd0489233a49d06af33d5768ee7d256d8ca02dc05618e2b0dd86a27bf8",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "pipeline_protocol_sha256": "d6e08a575193162afe59e068c568b51dee5e34c3950dcb5b6ed98b817e63d3bb",
+    "base_protocol": "config/walk-forward-v1.json",
+    "base_protocol_sha256": "7c48fd7381456bee22f928b44da537880f06b4d70fd2b38b822279474c616303",
+    "operating_point": "config/operating-point-v3.json",
+    "operating_point_sha256": "8e157fba3ef3aae61e3f0226b37f7d332c8cb0d8d71ee73f5b0adf0923a9e6e7",
+    "history_protocol": "config/activity-history-v1.json",
+    "history_protocol_sha256": "f8797376e56bf6be386181fd160f3fde21e8fa9797efe5274316b577cf195d40",
+    "acceptance_source": "config/activity-history-v2.json",
+    "acceptance_source_sha256": "4c3da3f030a6154585c016e03277654e8ca1a86dd8275170deadd0b8d149064a",
+    "stored_files": "Per year <control>/<year>/predictions.parquet and <control>/<year>/thresholds.json must match their sha256 in artifact_hashes of the control report.json; models.joblib is never opened. Every SGAS and mapping file must match its sha256 in its manifest, and neither manifest may reach 2024. The five protocol files must match their sha256.",
+    "labels": "Training, calibration and evaluation labels come from the relabelled table unchanged. The target column stored beside the control probabilities must equal the table label for every evaluation window, or the run stops.",
+    "other_inputs": "None. No SRS product, no SWAN-SF V2 event row, no HEK file, no concurrent-HARP set, no m72 artifact, no run list of the missed-run audit, no download."
+  },
+  "sgas_issue_dates_before": "2024-01-01",
+  "population": {
+    "source": "Counted from the relabelled table with helio24.walk_forward.annual_fold on the table with every label at or after the evaluation year hidden, before any fit. Training and calibration label counts, HARP counts and evaluation row counts only; nothing depends on a prediction, a causal state or an evaluation label. Copied from config/harp-bagging-v1.json, whose refit_unchanged arm uses the same folds; the runner recomputes all eight counts and stops when one differs. Calibration counts per causal state are not frozen here: the 2023 fold calibrates on 2022, an evaluation year, and its state counts would overlap the pending config/causal-onset-audit-v1.json; the runner records them in phase 1 (calibration_states.csv).",
+    "2014": {
+      "train_rows": 150935,
+      "train_positives": 3161,
+      "train_negatives": 147774,
+      "train_harps": 1172,
+      "flaring_train_harps": 60,
+      "calibration_rows": 76710,
+      "calibration_positives": 1455,
+      "evaluation_rows": 78351
+    },
+    "2015": {
+      "train_rows": 228635,
+      "train_positives": 4616,
+      "train_negatives": 224019,
+      "train_harps": 1763,
+      "flaring_train_harps": 93,
+      "calibration_rows": 78351,
+      "calibration_positives": 2436,
+      "evaluation_rows": 70554
+    },
+    "2016": {
+      "train_rows": 307980,
+      "train_positives": 7129,
+      "train_negatives": 300851,
+      "train_harps": 2400,
+      "flaring_train_harps": 138,
+      "calibration_rows": 70554,
+      "calibration_positives": 1461,
+      "evaluation_rows": 43142
+    },
+    "2017": {
+      "train_rows": 379962,
+      "train_positives": 8638,
+      "train_negatives": 371324,
+      "train_harps": 3000,
+      "flaring_train_harps": 167,
+      "calibration_rows": 43142,
+      "calibration_positives": 214,
+      "evaluation_rows": 19843
+    },
+    "2022": {
+      "train_rows": 466206,
+      "train_positives": 9141,
+      "train_negatives": 457065,
+      "train_harps": 3715,
+      "flaring_train_harps": 174,
+      "calibration_rows": 29887,
+      "calibration_positives": 377,
+      "evaluation_rows": 65593
+    },
+    "2023": {
+      "train_rows": 496391,
+      "train_positives": 9518,
+      "train_negatives": 486873,
+      "train_harps": 3970,
+      "flaring_train_harps": 186,
+      "calibration_rows": 65593,
+      "calibration_positives": 2190,
+      "evaluation_rows": 96991
+    }
+  },
+  "control": {
+    "id": "control",
+    "definition": "Stored ensemble probabilities and stored per-year watch and alert thresholds of artifacts/walk_forward_v2_20261112_r1. No refit, no new threshold and no reproduction tolerance: the stored files are checked by sha256 only, so the control refit tolerance of issue #33 does not apply."
+  },
+  "candidates": [
+    {
+      "id": "refit_unchanged",
+      "definition": "One refit of the unchanged walk-forward-v1 recipes on the 96 summaries and the full training role of each fold, unweighted (scripts.audit_near_miss_weighting.fit_weighted with weight one), sigmoid calibration on the prior year, ensemble 0.45 logistic and 0.55 XGBoost, as refit_unchanged in config/harp-bagging-v1.json. Pooled watch and alert thresholds by the unchanged prior-year rules (scripts.rebuild_walk_forward_v2.select_thresholds). Matched arm; it is not required to reproduce the stored control."
+    },
+    {
+      "id": "state_split",
+      "definition": "The refit_unchanged probabilities and the refit_unchanged watch threshold, unchanged. Alert tier: causal_active and no_history windows keep the pooled refit_unchanged alert threshold; causal_quiet windows use the quiet threshold of quiet_threshold_rule, chosen once on the calibration year. No second fit."
+    }
+  ],
+  "causal_state": {
+    "bins": [
+      "causal_quiet",
+      "causal_active",
+      "no_history"
+    ],
+    "routed_bin": "causal_quiet",
+    "definition": "scripts.audit_activity_history.attach_history at the window (harp, forecast_time t), with the availability_rule of config/activity-history-v1.json: only SGAS products issued at or before t - 30 min, regional events through the HARP's NOAA_ARS on the UT date of t, 75-hour span on issue time. State by scripts.audit_causal_onset.causal_state: causal_quiet is history_available 1 and reg_mx_3d equal to 0; causal_active is reg_mx_3d above 0; no_history is history_available 0 (no NOAA number, or no SGAS issued in the last 75 hours). Absence of history is never encoded as quiet. The same definition is applied to calibration and evaluation windows.",
+    "window_span_hours": 75,
+    "safety_minutes": 30,
+    "origin": "Taken from docs/missed-run-audit-20261213.md and config/causal-onset-audit-v1.json, both of which inspected 2022 and 2023; fixed here before any result of this protocol."
+  },
+  "quiet_threshold_rule": {
+    "tier": "alert",
+    "definition": "Per year, on calibration-year windows and labels only, with the refit_unchanged calibration probabilities p: let T be the pooled refit_unchanged alert threshold and r the window recall of p >= T among calibration causal_active positive windows. The quiet threshold is the highest value t among the calibration probabilities of causal_quiet positive windows at which the window recall of p >= t among calibration causal_quiet positive windows is at least r - recall_tolerance. It may lie above or below T; its direction is recorded.",
+    "recall_tolerance": 1e-12,
+    "fallback_reasons": [
+      "no_active_positive",
+      "zero_active_recall",
+      "no_quiet_positive"
+    ],
+    "fallback": "The quiet threshold is the pooled T, with the reason recorded, when the calibration year has no causal_active positive window (r undefined), when r is 0 (every threshold would qualify, including one that never alerts, so no threshold is set by quiet-state windows), or when it has no causal_quiet positive window. These are the cases in which no such threshold exists in the sense of issue #70.",
+    "recorded": "Per year (calibration_states.csv and thresholds.json): pooled threshold, quiet threshold, direction, fallback and reason, target recall r, calibration windows, positives and recall at T per causal state, calibration causal_quiet recall, alert windows and precision at the quiet threshold. All calibration-year quantities.",
+    "no_other_parameter": "No floor, ceiling, minimum count, smoothing or watch-tier split. The watch tier stays pooled."
+  },
+  "features": "The 96 SHARP summaries only (helio24.data.FEATURE_COLUMNS); the causal state routes a threshold and is never a model input.",
+  "training": "Expanding annual walk-forward with helio24.walk_forward.annual_fold on the relabelled table: training before the calibration year, calibration on the prior calendar year, evaluation on the year. Models and hyperparameters of config/walk-forward-v1.json unchanged, unweighted sigmoid calibration on the prior year, ensemble 0.45 logistic and 0.55 XGBoost, no hyperparameter search. Per year the pooled watch threshold (prior-year window recall 0.90) and alert threshold (prior-year precision 0.50, recall floor 0.10, fallback flag) are selected once with the tiers of config/walk-forward-v2.json; the quiet threshold follows quiet_threshold_rule.",
+  "order_of_operations": "Phase 1: for each year every label at or after the evaluation year is hidden before the fold is built, the population is checked, the refit is fitted, pooled thresholds are selected, the causal state of every calibration and evaluation window is attached and the quiet threshold is chosen. thresholds.json, calibration_states.csv and probabilities_<year>.parquet (evaluation keys, refit_unchanged probability, history_available, reg_mx_3d, causal state and the state_split alert state; no label) are written and their sha256 recorded in phase1.json. Phase 2: only then are evaluation labels read. After phase 2 the phase 1 files must still have the recorded hashes, or the run fails.",
+  "budget": {
+    "candidate_rules": 2,
+    "years": 6,
+    "constituents": 2,
+    "constituent_fits": 12,
+    "constituent_fits_formula": "1 refit_unchanged x 2 constituents x 6 years = 12; state_split reuses the refit and fits nothing.",
+    "hyperparameter_search": 0,
+    "new_thresholds": "Per year 1 pooled watch, 1 pooled alert and 1 quiet alert threshold, each selected once on the prior year",
+    "downloads": 0,
+    "candidates_after_results": 0,
+    "stop_rule": "The runner counts constituent fits and stops when the count would exceed or does not equal 12, and refuses a protocol whose budget exceeds 12."
+  },
+  "years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2022,
+    2023
+  ],
+  "alert_fallback_years": [
+    2022
+  ],
+  "years_note": "The development years evaluated by the adopted pipeline. 2022 is an alert fallback year of the control: its stored alert threshold is the best-precision fallback because prior-year precision 0.50 was unreachable. The runner stops when the stored fallback flags differ from this list. Fallback flags of the arms' own pooled alert thresholds and the quiet-rule fallbacks are reported per year and marked in the report. 2018 to 2021 are skipped by the adopted pipeline as evaluation years; their windows enter training and calibration as in the control. 2022 is both the evaluation year of one fold and the calibration year of the 2023 fold, as in every walk-forward protocol.",
+  "split_goal": {
+    "years": [
+      2022,
+      2023
+    ],
+    "fewer_missed_positive_runs": "state_split has strictly fewer missed positive runs at the alert tier than refit_unchanged in the year",
+    "precision_difference_lower_above": -0.02,
+    "precision_margin_note": "Frozen margin: the 2.5 percent bootstrap quantile of the alert precision difference state_split minus refit_unchanged must be above -0.02. A missing interval (no draw with alerts in both arms) does not meet it.",
+    "bootstrap": {
+      "draws": 1000,
+      "seed": 24,
+      "cluster": "harp",
+      "quantiles": [
+        0.025,
+        0.975
+      ]
+    },
+    "bootstrap_definition": "scripts.audit_activity_history_relabelled.paired_precision_bootstrap, paired over evaluation HARPs.",
+    "met": "In a year, split_goal holds when both fewer_missed_positive_runs and the precision margin hold."
+  },
+  "acceptance": {
+    "tier": "alert",
+    "per_year_primary": {
+      "precision_higher_than_control": true,
+      "missed_positive_runs_not_above_control": true,
+      "window_recall_drop_at_most": 0.02
+    },
+    "per_year_primary_source": "Identical to acceptance.per_year_primary of config/activity-history-v2.json and computed by the same function (scripts.audit_activity_history_relabelled.acceptance). Reported for both candidates against the stored control, with the all-year and cycle-25 paths of config/activity-history-v2.json and the paired HARP-cluster bootstrap against control; descriptive here, never read.",
+    "also_reported": [
+      "Per year, arm (control, refit_unchanged, state_split) and tier (watch and alert): TP, FP, FN, TN, precision with delivered window recall, HARP-cluster intervals, positive runs, missed positive runs, accuracy and always-negative accuracy, fallback flag",
+      "Per year: pooled and quiet alert thresholds, direction, quiet-rule fallback and reason, and the calibration-year state records of quiet_threshold_rule.recorded",
+      "Per year, arm and causal state: evaluation windows, positive windows, alert windows, alert TP and FP, and the share of the arm's alert windows in the state (states.csv)",
+      "Per year, arm and causal state at the first window of the run: positive runs and missed positive runs (runs_by_state.csv)",
+      "Average precision, region AP and within-flaring-HARP AP (scripts.audit_cycle25.decomposition); state_split shares the refit_unchanged probabilities and so its AP, descriptive",
+      "Alert FP origin: share from never-flaring HARPs and share within 72 hours of a positive window of the same HARP, descriptive",
+      "precision_at_control_recall for refit_unchanged: an oracle-matched description that uses evaluation labels and is never deployable; not defined for state_split, which is an alert state and not a score",
+      "Paired HARP-cluster bootstrap intervals of the alert precision difference of each candidate minus control and of state_split minus refit_unchanged"
+    ],
+    "result_meaning": "A met goal justifies only an owner decision on a separate adoption protocol. It never changes models, alerts, thresholds, the operating point, the dashboard or the adopted pipeline."
+  },
+  "reading": {
+    "S1_split_helps": "split_goal holds in both 2022 and 2023: routing the alert threshold by the causal quiet state lowers missed positive runs against the pooled threshold on the same refit, within the frozen precision margin. Outcome label result:goal-met.",
+    "S2_one_cycle25_year": "Otherwise, split_goal holds in exactly one of 2022 and 2023. The year is named; nothing is selected. Outcome label result:partial.",
+    "S3_no_gain": "Otherwise: split_goal holds in neither 2022 nor 2023 (including the case in which the quiet rule falls back to the pooled threshold, so the alert states are identical). Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one. The 2014 to 2017 split_goal flags and the acceptance against the stored control are reported for every year and never read."
+  },
+  "acceptance_rule": {
+    "description": "Accept when split_goal holds in both 2022 and 2023 (reading S1_split_helps); reject otherwise (S2_one_cycle25_year or S3_no_gain).",
+    "metric_path": "decision.split_goal_both_cycle25_years",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert and watch tier per year for control, refit_unchanged and state_split: the measures listed under acceptance.also_reported.",
+    "split_goal flags per year with the paired bootstrap interval of state_split minus refit_unchanged.",
+    "The per-year acceptance flags against the stored control for both candidates, descriptive."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json and config/operating-point-v3.json. The report gives precision with delivered recall and missed positive runs per year and tier, marks alert fallback years and quiet-rule fallbacks, and keeps the frozen-label result of docs/hard-negative-years-20261029.md visible for comparison (copied, not recomputed; a different basis and tier, never pooled).",
+  "limits": "The control is the stored pipeline and is not refitted; refit_unchanged is one refit and one draw of refit noise, and the gain of state_split is attributed only against it. The causal state is forecast-time with respect to SGAS issue times, but NOAA_ARS on the forecast date is the definitive JSOC association fixed after the fact, accepted as in config/activity-history-v1.json; the report must say so. reg_mx_3d counts M/X events listed in products issued in the last 75 hours, so causal_quiet is not the retrospective first_event bin of the missed-run audit. SGAS lists energetic events, not every flare, and archived text may differ from the bytes first issued. The quiet threshold rests on the calibration-year causal_quiet positive windows, which may be few (2017 calibrates on 2016 with 214 positive windows in all), so it can be noisy and can lie above or below the pooled threshold; a lower quiet threshold adds alert windows in quiet regions and may lower precision. Matching quiet recall to active recall is one fixed rule; a null result says nothing about other routing rules, a watch-tier split or quiet-region inputs. The idea follows from an audit of 2022 and 2023, so those years are adaptive development evidence; the state definition was taken from that audit. Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows and positive runs, never independent events, and intervals are HARP-clustered. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No evaluation label in any fit, calibration, causal state or threshold: both alert thresholds are chosen on the prior calibration year and hashed before any evaluation label is read",
+    "No SGAS value as a model input, a training label or a feature; the causal state only routes the alert threshold",
+    "No SGAS product issued later than t - 30 min for a window at t, and no SGAS product with an issue date at or after 2024-01-01 opened",
+    "No absence of history encoded as quiet: no_history windows keep the pooled threshold",
+    "No causal bin, span, safety margin, routing rule, tolerance, margin, year or reading added, dropped or changed after any result",
+    "No floor, ceiling, minimum count, smoothing or watch-tier split of the quiet threshold",
+    "No candidate, year, measure or reading added or dropped after results",
+    "No hyperparameter, feature or recipe change, and no more than 12 constituent fits",
+    "No refit of the control and no change to its stored thresholds",
+    "No m72 artifact, no concurrent-HARP set, no SRS product, no SWAN-SF V2 event row and no run list of the missed-run audit",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
