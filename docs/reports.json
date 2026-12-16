@@ -635,5 +635,12 @@
     "source_sha256": "85a67fdabf0ef5578b6604eed0e74ebfa572fdf051a66eb6feeb5bf5590ab3e9",
     "en": "label-shift-prior-20261214.md",
     "tr": "label-shift-prior-20261214.tr.md"
+  },
+  {
+    "id": "causal-onset-audit-20261216",
+    "source_language": "en",
+    "source_sha256": "a79edc0f78556301887c41da9c060d64b99cddff5cb47c3d88e5a985d3c8e42b",
+    "en": "causal-onset-audit-20261216.md",
+    "tr": "causal-onset-audit-20261216.tr.md"
   }
 ]
