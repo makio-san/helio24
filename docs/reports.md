@@ -201,3 +201,5 @@ their technical names. Numeric tables retain the source document's number notati
 | Benimsenen hatta saklı alarm olasılıklarının etiketsiz haftalık önsel kayma düzeltmesi / Label-free weekly prior-shift correction of the stored alert probabilities on the adopted pipeline | [Türkçe](label-shift-prior-20261214.tr.md) | [English](label-shift-prior-20261214.md) |
 
 | Benimsenen hatta alarm katmanının kaçırdığı pozitif koşuların nedensel SGAS başlangıç durumu ve saklı skor düzeyi / Causal SGAS onset state and stored score level of the positive runs the alert tier misses on the adopted pipeline | [Türkçe](causal-onset-audit-20261216.tr.md) | [English](causal-onset-audit-20261216.md) |
+
+| Benimsenen hatta nedensel SGAS sakin durumundaki pencereler için ayrı önceki yıl alarm eşiği / Separate prior-year alert threshold for windows in a causal SGAS quiet state on the adopted pipeline | [Türkçe](quiet-state-threshold-20261217.tr.md) | [English](quiet-state-threshold-20261217.md) |
