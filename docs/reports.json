@@ -642,5 +642,12 @@
     "source_sha256": "a79edc0f78556301887c41da9c060d64b99cddff5cb47c3d88e5a985d3c8e42b",
     "en": "causal-onset-audit-20261216.md",
     "tr": "causal-onset-audit-20261216.tr.md"
+  },
+  {
+    "id": "quiet-state-threshold-20261217",
+    "source_language": "en",
+    "source_sha256": "2a1cdd0d08aa85cb504cde5887cebf1c2bc8d3c51eff0ee5d8ce409712d15a38",
+    "en": "quiet-state-threshold-20261217.md",
+    "tr": "quiet-state-threshold-20261217.tr.md"
   }
 ]
