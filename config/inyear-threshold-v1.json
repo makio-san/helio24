@@ -1,0 +1,107 @@
+{
+  "id": "inyear-threshold-v1",
+  "status": "frozen_before_any_candidate_result",
+  "date": "2026-12-06",
+  "goal": "Decide whether a causal in-year re-selection of the alert threshold, from evaluation-year windows whose labels have matured at least 48 hours before each weekly update, raises alert-tier precision on the adopted basis without raising missed positive runs, against the fixed prior-year alert threshold. Zero model fits: the stored ensemble probabilities of the adopted pipeline are reused.",
+  "why": "Idea issue #31. The adopted alert threshold is chosen once on the prior calendar year and held for twelve months (config/operating-point-v3.json, config/walk-forward-v2.json); its alert precision is 0.4727 in 2022 (fallback year) and 0.4263 in 2023, below the 0.50 target (config/operating-point-v3.json, expected_development_performance). The calibration-period reports (docs/calibration-periods-20261030.md, docs/calibration-windows-20261030.md) tested only prior-year recency on frozen labels at recall 0.95, and docs/cycle25-diagnostic-relabelled-20261112.md found no ranking drift, which leaves the operating point as the open question. Goodwin, Sadykov and Martens 2024 (arXiv:2402.05288) relate the false positive rate to the solar-cycle phase; Baby et al. 2023 (arXiv:2305.19570) adapt a fixed classifier to drifting class proportions from delayed labels without retraining.",
+  "evidence": {
+    "control": "artifacts/walk_forward_v2_20261112_r1",
+    "control_report_sha256": "c2b326d90253e824e9dd324158933e01c1216788653b1d284bf22850f67f76f1",
+    "table": "artifacts/relabelled_development_20261111_r1",
+    "table_report_sha256": "2847215ce5a5dedb9ebb93d7fa0ba1bcb7b4a7bf9fdcd80bab95e63726b9ac43",
+    "pipeline_protocol": "config/walk-forward-v2.json",
+    "operating_point": "config/operating-point-v3.json",
+    "acceptance_source": "config/activity-history-v2.json",
+    "probability_column": "ensemble",
+    "stored_files": "Per year <control>/<year>/predictions.parquet, <control>/<year>/thresholds.json and <control>/<year>/split.json; each must match its sha256 in artifact_hashes of the control report.json. models.joblib is never opened.",
+    "prior_rate_source": "The calibration role of <control>/<year>/split.json (rows and positives of the prior calibration year on which the stored ensemble was calibrated and the stored alert threshold was chosen)."
+  },
+  "population": {
+    "definition": "The evaluation windows of the control artifact, one per HARP and hour, as stored. Rows and positive windows per year, and the rows and positives of each prior calibration year, are counts of the inputs taken before any candidate existed; the runner stops when they differ.",
+    "windows": {"2014": 78351, "2015": 70554, "2016": 43142, "2017": 19843, "2022": 65593, "2023": 96991},
+    "positive_windows": {"2014": 2436, "2015": 1461, "2016": 214, "2017": 265, "2022": 2190, "2023": 4091},
+    "calibration": {"2014": [76710, 1455], "2015": [78351, 2436], "2016": [70554, 1461], "2017": [43142, 214], "2022": [29887, 377], "2023": [65593, 2190]},
+    "calibration_note": "Pairs are [rows, positives] of the calibration role in split.json. No window outside the evaluation year is read as an evaluation label, so nothing at or after 2024-01-01 is touched.",
+    "labels": "In phase 2 the target of every evaluation window is read from the shards of the relabelled table (each shard checked against the table report) and must equal the target stored with the control predictions."
+  },
+  "update_rule": {
+    "span_days": 90,
+    "update_step_days": 7,
+    "update_weekday": "Monday",
+    "update_time_utc": "00:00",
+    "maturity_lag_hours": 48,
+    "minimum_positive_runs": 5,
+    "precision_target": 0.50,
+    "recall_floor": 0.10
+  },
+  "update_rule_definitions": {
+    "updates": "Every Monday 00:00 UTC inside the evaluation year. A weekly choice applies to the windows whose forecast_time lies in [update, next update) or, for the last update, until the end of the year. Windows before the first Monday of the year use the stored threshold.",
+    "matured": "An evaluation-year window is matured at update U when its prediction_end is at or before U - 48 hours. 48 hours is a minimum: the relabelled labels rest on NOAA SGAS (issued about 02:45 UTC the next day) and on JSOC NOAA_ARS associations that may be retrospective, so operational label latency can be longer.",
+    "trailing_set": "The matured evaluation-year windows of the same year with forecast_time in [U - 90 days, U). Windows of the prior year or of another evaluation year are never in it.",
+    "positive_runs": "Maximal sets of positive windows of one HARP in the trailing set whose forecast times follow each other by exactly one hour.",
+    "minimum": "A candidate uses the stored alert threshold of the year (thresholds.json, alert) when the trailing set holds fewer than 5 positive runs."
+  },
+  "candidates": [
+    {"id": "control", "definition": "Alert when the stored ensemble probability is at or above the stored alert threshold of the year. Must reproduce the stored alert_alarm column exactly. No refit, no new threshold."},
+    {"id": "rolling_90d", "definition": "At every update with at least 5 positive runs in the trailing set, run helio24.two_tier.precision_threshold (precision target 0.50, recall floor 0.10) on the stored ensemble probabilities and matured targets of the trailing set and use the threshold for that week. Use the stored threshold when the rule falls back (no threshold reaches the target) or cannot select (one class only, or no threshold reaches the recall floor)."},
+    {"id": "prior_shift", "definition": "Keep the stored threshold, but at every update with at least 5 positive runs in the trailing set correct each stored probability p of the week before thresholding: p' = a p / (a p + b (1 - p)), with a = q / r and b = (1 - q) / (1 - r), where q is the positive window rate of the trailing set and r the positive window rate of the prior calibration year (split.json). Otherwise, or when q is 0 or 1, the stored probability is used unchanged."}
+  ],
+  "candidate_rules": {
+    "causal": "The choice for the week starting at update U uses only the stored probabilities and targets of windows matured at U (prediction_end at or before U - 48 hours) and the stored threshold and calibration counts of the year. No later label, no window of a later week, no other evaluation year and no reserved timestamp is used.",
+    "label_vault": "In phase 1 evaluation labels are read only through scripts.audit_inyear_threshold.LabelVault, which loads, with a row filter on prediction_end, only the windows matured at the current update, refuses updates out of order and refuses a new update before the record of the previous one is committed.",
+    "order": "Each weekly record (both candidates' thresholds, sources, matured counts and rates) is appended to weekly_<year>.jsonl with a sha256 chained to the previous record, and the file is checked against the chain, before the labels of the next update are read. After the last update the alert states of all candidates are written to alarms_<year>.parquet, and all hashes go to selections.json, before phase 2 reads the full evaluation labels.",
+    "tier": "Only the alert tier changes. The watch tier of every candidate is the stored watch tier of the control and is reported once.",
+    "implementation": "scripts/audit_inyear_threshold.py (weekly_record, apply_week, select_year, LabelVault)."
+  },
+  "budget": {"model_fits": 0, "constituent_fits": 0, "candidate_rules": 2, "weekly_updates": "one per Monday of each evaluation year, at most 53 per year and candidate", "hyperparameter_search": 0, "downloads": 0, "rules_after_results": 0},
+  "years": [2014, 2015, 2016, 2017, 2022, 2023],
+  "alert_fallback_years": [2022],
+  "years_note": "The years evaluated by the adopted pipeline. 2022 is an alert fallback year: its stored alert threshold comes from the fallback rule of config/walk-forward-v2.json and is marked as such in every table. The runner stops when the stored fallback flags differ from this list.",
+  "acceptance": {
+    "tier": "alert",
+    "per_year_primary": {"precision_higher_than_control": true, "missed_positive_runs_not_above_control": true, "window_recall_drop_at_most": 0.02},
+    "per_year_primary_source": "Identical to acceptance.per_year_primary of config/activity-history-v2.json and computed by the same function (scripts.audit_activity_history_relabelled.acceptance). A candidate year without any alert window has no precision and does not meet it.",
+    "cycle25_primary": "per_year_primary holds in both 2022 and 2023 for the same candidate",
+    "bootstrap": "Paired HARP-cluster bootstrap of the alert precision difference candidate minus control, 1000 draws, seed 24, 2.5 and 97.5 percent quantiles (scripts.audit_activity_history_relabelled.paired_precision_bootstrap).",
+    "significant_loss_year": "A year in which the upper bound of that interval is below 0. A missing interval is not a significant loss.",
+    "goal": "A candidate meets the goal when cycle25_primary holds and it has no significant loss year among the six years.",
+    "secondary": "Reported, not judged: years in which the alert precision is at least 0.50, against the control.",
+    "also_reported": [
+      "Per year, candidate and tier: TP, FP, FN, TN, precision with delivered window recall, HARP-cluster intervals, positive runs, alarmed and missed positive runs, alert episodes, hit episodes, alert delay, accuracy and always-negative accuracy, fallback flag",
+      "Per year and candidate: alert windows added and removed against the control, the number of weeks on the stored threshold and the count of each weekly source (reselected, shifted, stored_minimum_runs, stored_rule_fallback, stored_selection_error, stored_degenerate_rate, stored_before_first_update)",
+      "Per update: matured windows, matured positive runs, the rolling_90d threshold and the prior_shift matured rate, with the record sha256"
+    ],
+    "result_meaning": "A met goal justifies only an owner decision on a separate adoption protocol. It never changes alerts, thresholds, the operating point, the dashboard or the adopted pipeline."
+  },
+  "reading": {
+    "T1_goal_met": "At least one of rolling_90d and prior_shift meets the goal. Every candidate that meets it is named; none is selected. Outcome label result:goal-met.",
+    "T2_partial": "Otherwise, at least one candidate meets per_year_primary in 2022 or in 2023: in-year feedback helps in part of cycle 25 but the frozen goal is not met. Outcome label result:partial.",
+    "T3_no_gain": "Otherwise: causal in-year re-selection from matured labels does not raise alert precision by the frozen rule. Outcome label result:no-gain.",
+    "exclusive": "The rules are applied in this order; the first that holds is the reading, so every result falls in exactly one."
+  },
+  "acceptance_rule": {
+    "description": "Accept when at least one of the two in-year candidates meets the goal (reading T1_goal_met); reject otherwise (T2_partial or T3_no_gain).",
+    "metric_path": "decision.candidates_meeting_goal",
+    "op": ">=",
+    "value": 1
+  },
+  "measures": [
+    "Alert tier per year and candidate, watch tier per year for the control: the measures listed under acceptance.also_reported.",
+    "Weekly records of both candidates as listed under acceptance.also_reported."
+  ],
+  "development_basis": "Relabelled table, config/walk-forward-v2.json, config/operating-point-v3.json. Frozen-label results of the adopted reports stay visible in the report for comparison; nothing is recomputed on frozen labels.",
+  "limits": "The candidates use evaluation-year labels as in-year feedback: causal and lagged, but not a prior-year rule, so a gain says that delayed operational feedback could help, not that a prior-year selection rule is better. The 48 hour lag is a minimum; the real latency of SGAS and JSOC NOAA_ARS associations may be longer, and a longer lag can only make the feedback older. The trailing 90-day set early in a year is small and positive runs inside it are counted within the set, so a run cut by the span start counts once. Thresholds that change weekly can make alert episodes start or end at week boundaries. The prior_shift correction assumes that only the class prior moved (label shift) and uses the calibration-year rate as the model's prior. Consecutive hourly windows overlap in 23 of their 24 hours and HARPs repeat, so counts are windows and positive runs, never independent events, and intervals are HARP-clustered. The relabelled labels are an association by NOAA SGAS and JSOC NOAA_ARS, not ground truth. Span, step, lag and minimum were fixed in advance; no other value is tried. Already inspected years: adaptive development evidence, not an independent test.",
+  "prohibitions": [
+    "No model fit, refit or calibration",
+    "No evaluation label in the choice for a week unless its prediction_end is at or before the update time minus 48 hours",
+    "No label of a later update read before the weekly record of the current update is written to disk and hashed",
+    "No evaluation label of another year in a weekly choice",
+    "No span, step, lag, minimum, target, floor, candidate or reading added, changed or dropped after results",
+    "No change of the stored probabilities, stored thresholds or stored watch tier",
+    "No download",
+    "No overwrite of an existing output directory",
+    "No model promotion, threshold, operating point or dashboard change",
+    "No reserved 2024-2025 access: no year after 2023 and no timestamp at or after 2024-01-01"
+  ],
+  "reserved_test_accessed": false
+}
